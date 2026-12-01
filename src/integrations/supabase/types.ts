@@ -21,6 +21,7 @@ export type Database = {
           updated_at: string
           voter_id: string
         }
+        ComputedFields: never
         Insert: {
           game_slug: string
           stars: number
@@ -41,7 +42,7 @@ export type Database = {
     }
     Functions: {
       game_rating_summary: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           average: number
           count: number

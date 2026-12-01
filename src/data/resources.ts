@@ -1,5 +1,6 @@
 import catTagThumbnail from "@/assets/cat-tag-vs-robot-cats.jpg.asset.json";
 import beatLabThumbnail from "@/assets/beat-lab-preview.png.asset.json";
+import rutaThumbnail from "@/assets/la-ruta-del-tesoro.png.asset.json";
 import operationsThumbnail from "@/assets/order-of-operations-cover.png.asset.json";
 
 export type Subject = { id: string; name: string; emoji: string };
@@ -21,6 +22,7 @@ export const subjects: Subject[] = [
   { id: "biology", name: "Biology", emoji: "🌱" },
   { id: "by-kids", name: "By kids, for kids", emoji: "🧸" },
   { id: "creativity", name: "Creativity", emoji: "🎨" },
+  { id: "earth-space", name: "Earth & Space", emoji: "🌍" },
   { id: "english", name: "English", emoji: "📖" },
   { id: "maths", name: "Maths", emoji: "🔢" },
   { id: "music", name: "Music", emoji: "🎵" },
@@ -30,6 +32,19 @@ export const subjects: Subject[] = [
 
 // To add a game: drop the .html file in public/games/ and add an entry here.
 export const resources: Resource[] = [
+  {
+    slug: "la-ruta-del-tesoro",
+    name: "La Ruta del Tesoro",
+    file: "/games/la-ruta-del-tesoro.html",
+    thumb: rutaThumbnail.url,
+    subjects: ["physics", "earth-space"],
+    ages: "7+",
+    dateAdded: "Dec 1, 2026",
+    tags: ["Science", "Matter", "Energy", "Atmosphere", "Weather", "English & Spanish"],
+    description:
+      "Sail a pirate ship across nine science islands and collect gold doubloons. Answer questions about matter, energy, magnets, the layers of the atmosphere and the weather to earn your Captain of the Seven Seas of Science poster. Playable in Spanish and English.",
+    color: "dot-blue",
+  },
   {
     slug: "splat-art-studio",
     name: "Splat! Art Studio",

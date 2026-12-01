@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Ruta del Tesoro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Luckiest+Guy&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: aventura pirata de manga, enérgica y alegre, para una niña de 9 años
+   IDEA: un mapa de islas de un océano; cada isla es un tema del examen
+   PICTURE: islas dibujadas, un barco, y un cartel de SE BUSCA al final
+   COLOUR and TYPE: mar turquesa, arena de pergamino, rojo pirata; Bangers + Nunito
+   LAYOUT: una columna; mapa en cuadrícula, preguntas en tarjeta de pergamino */
+:root{color-scheme:light dark;
+--sea:light-dark(#11a0b4,#0a4a5c);--sea2:light-dark(#0b6f86,#052733);
+--sand:#f8e6b8;--ink:#2b1a0c;--red:#e23b3b;--gold:#f5b700;--green:#2f9e44;--paper:#fff6dd}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;background:var(--sea2)}
+:root{--sky1:light-dark(#1d6fe0,#0b1440);--sky2:light-dark(#8fd8ff,#2a3f8c);--cloud:light-dark(#ffffff,#c9d3ff);--cloudS:light-dark(#bfe3fb,#7d8cc9);--glow:light-dark(#fff7c2,#ffe7a8)}
+.sky{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.sky svg{width:100%;height:100%}
+.cloud{animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(30px)}}
+.flag{width:64px;height:46px;flex:none;filter:drop-shadow(3px 3px 0 var(--ink))}
+.brand{display:flex;align-items:center;gap:12px}
+h1,.hero h2,.maptitle,.isl b{-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}
+h1,h2{font-family:Bangers,Impact,sans-serif;letter-spacing:.5px;font-weight:400;margin:0;line-height:1.05}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(4vw,14px) 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#fff;margin-bottom:14px}
+.top h1{font-size:clamp(28px,6vw,44px);text-shadow:3px 3px 0 var(--ink);color:var(--gold)}
+.topr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.purse{display:flex;gap:8px;align-items:center;background:var(--ink);color:var(--gold);border-radius:999px;padding:6px 14px;font-weight:900;white-space:nowrap;min-height:44px}
+.coin{width:22px;height:22px;flex:none}
+.lang{display:flex;border:3px solid var(--ink);border-radius:12px;overflow:hidden;box-shadow:3px 3px 0 var(--ink)}
+.lang button{border:0;border-radius:0;box-shadow:none;background:#fff;padding:6px 12px}
+.lang button[aria-pressed=true]{background:var(--gold)}
+.card{background:var(--paper);border:4px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:clamp(16px,3vw,28px)}
+button{font:inherit;cursor:pointer;min-height:44px;border:3px solid var(--ink);border-radius:12px;padding:8px 16px;background:var(--sand);color:var(--ink);font-weight:800;box-shadow:3px 3px 0 var(--ink);transition:transform .08s}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.6;cursor:default}
+.big{background:var(--red);color:#fff;font-family:Bangers,Impact,sans-serif;font-size:26px;letter-spacing:1px;padding:8px 26px}
+.ghost{background:#fff}
+input{font:inherit;font-size:22px;font-weight:800;min-height:52px;width:100%;border:3px solid var(--ink);border-radius:12px;padding:6px 14px;background:#fff;color:var(--ink)}
+.hide{display:none!important}
+.hero{display:grid;gap:18px;justify-items:center;text-align:center}
+.hero h2{font-size:clamp(34px,7vw,52px);color:var(--red);text-shadow:2px 2px 0 var(--gold)}
+.ship{width:min(330px,80%);animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-2deg)}}
+.namebox{display:flex;gap:10px;width:min(460px,100%);flex-wrap:wrap}.namebox input{flex:1 1 200px}
+.maptitle{color:#fff;font-size:clamp(24px,5vw,34px);text-shadow:2px 2px 0 var(--ink);margin:6px 0 12px}
+.islands{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.isl{display:grid;justify-items:center;gap:2px;padding:10px 8px 12px;background:rgba(255,255,255,.14);border:3px dashed rgba(255,255,255,.55);border-radius:20px;box-shadow:none;text-align:center}
+.isl svg{width:100%;max-width:150px;height:auto}
+.isl b{font-family:Bangers,Impact,sans-serif;font-weight:400;font-size:22px;letter-spacing:.5px;text-shadow:2px 2px 0 var(--ink);line-height:1.1;color:#fff}
+.isl small{font-size:14px;line-height:1.25;color:#fff}
+.isl.done{border-style:solid;border-color:var(--gold);background:rgba(245,183,0,.2)}
+.stars{color:var(--gold);font-size:20px;letter-spacing:2px;text-shadow:1px 1px 0 var(--ink);min-height:24px}
+.maptools{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.qhead h2{font-size:clamp(24px,5vw,34px)}
+.bar{height:14px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.kind{display:inline-block;background:var(--ink);color:var(--gold);border-radius:8px;padding:2px 10px;font-weight:900;font-size:14px;margin:0 0 8px}
+.clue{font-size:clamp(19px,3.4vw,23px);font-weight:800;margin:4px 0 16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row input{flex:1 1 220px}
+.keys,.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.k{min-width:48px;font-size:20px;padding:4px 10px;background:#fff}
+.hl{font-size:26px;letter-spacing:6px;font-weight:900;margin-top:12px;word-break:break-word}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.opts button{text-align:left;font-size:18px;background:#fff}
+.opts button.ok{background:#b9f2c4}.opts button.no{background:#ffc9c9;text-decoration:line-through}
+.order{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pool{display:grid;gap:8px;align-content:start}
+.stack{display:flex;flex-direction:column-reverse;gap:8px;border:3px dashed var(--ink);border-radius:14px;padding:10px;min-height:200px;background:linear-gradient(0deg,#a8d8ff,#e8f5ff 60%,#1d2b5c)}
+.chip{background:#fff;border:3px solid var(--ink);border-radius:10px;padding:6px 10px;font-weight:900}
+.lab{font-size:14px;font-weight:900;margin:0 0 4px}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#fb{margin-top:16px}
+.msg{border:3px solid var(--ink);border-radius:14px;padding:12px 14px;font-weight:700}
+.msg.good{background:#d7f8dd}.msg.bad{background:#ffe3e3}.msg.meh{background:#fff1bf}
+.msg strong{font-family:Bangers,Impact,sans-serif;font-weight:400;font-size:24px;letter-spacing:.5px;display:block}
+.next{margin-top:12px}
+.result{text-align:center;display:grid;gap:12px;justify-items:center}
+.result .stars{font-size:46px}
+.poster{max-width:420px;margin:0 auto;text-align:center;background:var(--sand);border:5px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);padding:22px 20px 26px;
+background-image:radial-gradient(circle at 15% 20%,rgba(120,70,0,.12),transparent 40%),radial-gradient(circle at 85% 80%,rgba(120,70,0,.15),transparent 45%)}
+.poster h2{font-size:58px}
+.poster .face{width:78%;margin:10px auto;border:4px solid var(--ink);display:block}
+.poster .who{font-family:Bangers,Impact,sans-serif;font-size:clamp(32px,8vw,46px);line-height:1;word-break:break-word}
+.poster .bounty{font-family:Bangers,Impact,sans-serif;font-size:34px;color:var(--red);display:flex;justify-content:center;gap:8px;align-items:center}
+.poster .rank{font-weight:900;font-size:18px}
+.modal{position:fixed;inset:0;background:rgba(5,30,40,.7);display:grid;place-items:center;padding:16px;z-index:10}
+.modal .card{max-width:420px;text-align:center;display:grid;gap:14px}
+.modal h2{font-size:34px;color:var(--red)}
+@media(max-width:600px){.order{grid-template-columns:1fr}.big{font-size:22px}}
+.isl{background:rgba(8,40,90,.55);border-color:rgba(255,255,255,.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.isl.done{background:rgba(90,60,0,.55)}
+.isl small{text-shadow:1px 1px 0 rgba(0,0,0,.5)}
+.maptitle{background:rgba(8,40,90,.55);display:inline-block;padding:4px 14px;border-radius:12px}
+.hero{background:linear-gradient(180deg,#fff6dd 55%,#ffe9b0)}
+.top h1,.hero h2{font-family:'Luckiest Guy',Bangers,Impact,sans-serif;letter-spacing:1px;line-height:1.1;
+ background:linear-gradient(180deg,#fff27a 0%,#ffc21a 50%,#ff8a00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+ -webkit-text-stroke:3px var(--ink);paint-order:stroke fill;filter:drop-shadow(4px 4px 0 var(--red)) drop-shadow(3px 3px 0 var(--ink));transform:rotate(-2deg);text-shadow:none;padding:4px 6px}
+.top h1{font-size:clamp(30px,6.5vw,48px)}
+.hero h2{font-size:clamp(44px,10vw,72px)}
+@media(prefers-reduced-motion:reduce){.ship,.cloud{animation:none}.shake{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="island" viewBox="0 0 150 100">
+  <ellipse cx="75" cy="88" rx="70" ry="10" fill="rgba(255,255,255,.4)"/>
+  <ellipse cx="75" cy="82" rx="58" ry="13" fill="#f3d98f" stroke="#2b1a0c" stroke-width="3"/>
+  <path d="M26 80 Q40 62 62 66 Q90 58 124 80 Z" fill="#4cc26a" stroke="#2b1a0c" stroke-width="3"/>
+  <rect x="96" y="26" width="16" height="50" rx="3" fill="#fff" stroke="#2b1a0c" stroke-width="3"/>
+  <path d="M97 36 H111 M97 48 H111 M97 60 H111" stroke="currentColor" stroke-width="5"/>
+  <ellipse cx="104" cy="25" rx="15" ry="7" fill="currentColor" stroke="#2b1a0c" stroke-width="3"/>
+  <path d="M104 18 V6" stroke="#2b1a0c" stroke-width="2.5"/><path d="M104 6 L116 9 L104 13Z" fill="#1f2326"/>
+  <path d="M30 76 A28 28 0 0 1 86 76 Z" fill="currentColor" stroke="#2b1a0c" stroke-width="3"/>
+  <path d="M40 66 A18 18 0 0 1 58 52" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+  <circle cx="58" cy="64" r="6" fill="#fff" stroke="#2b1a0c" stroke-width="2.5"/><circle cx="72" cy="70" r="3.5" fill="#fff" stroke="#2b1a0c" stroke-width="2"/>
+  <ellipse cx="58" cy="52" rx="38" ry="8" fill="none" stroke="#7fe3ff" stroke-width="3"/>
+  <circle cx="20" cy="52" r="2.5" fill="#7fe3ff"/><circle cx="94" cy="47" r="2.5" fill="#7fe3ff"/>
+ </symbol>
+ <symbol id="jolly" viewBox="0 0 120 86">
+  <path d="M4 6 Q34 0 60 6 T116 6 L114 78 Q86 72 60 80 T6 80 Z" fill="#1f2326" stroke="#0d0f10" stroke-width="2"/>
+  <circle cx="22" cy="22" r="2.5" fill="#55606a"/><circle cx="96" cy="64" r="3" fill="#55606a"/><circle cx="104" cy="20" r="2" fill="#55606a"/>
+  <path d="M34 22 L86 66 M86 22 L34 66" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="31" cy="19" r="5" fill="#fff"/><circle cx="89" cy="69" r="5" fill="#fff"/><circle cx="89" cy="19" r="5" fill="#fff"/><circle cx="31" cy="69" r="5" fill="#fff"/>
+  <ellipse cx="60" cy="42" rx="34" ry="10" fill="none" stroke="#7fe3ff" stroke-width="3" transform="rotate(-25 60 42)"/>
+  <ellipse cx="60" cy="42" rx="34" ry="10" fill="none" stroke="#7fe3ff" stroke-width="3" transform="rotate(25 60 42)"/>
+  <circle cx="60" cy="38" r="16" fill="#fff"/><rect x="51" y="48" width="18" height="10" rx="3" fill="#fff"/>
+  <circle cx="54" cy="38" r="4.5" fill="#1f2326"/><circle cx="66" cy="38" r="4.5" fill="#1f2326"/>
+  <path d="M55 52 V58 M60 52 V58 M65 52 V58" stroke="#1f2326" stroke-width="1.6"/>
+  <circle cx="92" cy="38" r="3" fill="#f5b700"/>
+ </symbol>
+ <symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f5b700" stroke="#2b1a0c" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="none" stroke="#a87400" stroke-width="2"/></symbol>
+</svg>
+
+<div class="sky" aria-hidden="true">
+ <svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMin slice">
+  <defs>
+   <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset=".62" style="stop-color:var(--sky2)"/></linearGradient>
+   <linearGradient id="seag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sea)"/><stop offset="1" style="stop-color:var(--sea2)"/></linearGradient>
+   <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--glow)"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#sg)"/>
+  <ellipse cx="600" cy="120" rx="560" ry="70" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="6"/>
+  <ellipse cx="600" cy="120" rx="600" ry="82" fill="none" stroke="rgba(127,227,255,.35)" stroke-width="3"/>
+  <g class="cloud">
+   <g fill="var(--cloudS)"><circle cx="420" cy="330" r="110"/><circle cx="600" cy="300" r="160"/><circle cx="790" cy="330" r="115"/><circle cx="520" cy="210" r="110"/><circle cx="690" cy="200" r="120"/><circle cx="600" cy="140" r="100"/></g>
+   <g fill="var(--cloud)"><circle cx="410" cy="310" r="100"/><circle cx="590" cy="280" r="150"/><circle cx="780" cy="310" r="105"/><circle cx="510" cy="195" r="100"/><circle cx="680" cy="185" r="110"/><circle cx="595" cy="125" r="90"/><circle cx="300" cy="380" r="60"/><circle cx="900" cy="380" r="65"/></g>
+   <path d="M560 420 Q600 520 590 640" stroke="var(--cloud)" stroke-width="60" fill="none" opacity=".75" stroke-linecap="round"/>
+  </g>
+  <circle cx="600" cy="640" r="260" fill="url(#sun)"/>
+  <rect y="640" width="1200" height="260" fill="url(#seag)"/>
+  <g stroke="var(--glow)" stroke-width="6" stroke-linecap="round" opacity=".85"><path d="M520 660 H680"/><path d="M480 690 H720"/><path d="M540 720 H660"/><path d="M500 760 H700"/><path d="M560 800 H640"/></g>
+  <g fill="none" stroke="rgba(255,255,255,.5)" stroke-width="3"><path d="M80 700 q20 -10 40 0 t40 0"/><path d="M980 740 q20 -10 40 0 t40 0"/><path d="M220 820 q20 -10 40 0 t40 0"/></g>
+ </svg>
+</div>
+<div class="wrap">
+ <div class="top">
+  <div class="brand"><svg class="flag" viewBox="0 0 120 86" aria-hidden="true"><use href="#jolly"/></svg><h1 data-t="title"></h1></div>
+  <div class="topr">
+   <div class="purse"><svg class="coin"><use href="#coin"/></svg><span id="gold">0</span>&nbsp;<span data-t="coins"></span></div>
+   <div class="lang" role="group" aria-label="Idioma / Language"><button id="les" type="button">ES</button><button id="len" type="button">EN</button></div>
+   <button id="reset" class="ghost" type="button" data-t="reset"></button>
+  </div>
+ </div>
+
+ <section id="start" class="card hero">
+  <svg class="ship" viewBox="0 0 320 210" aria-hidden="true">
+   <path d="M0 180 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V210 H0Z" fill="#11a0b4"/>
+   <path d="M40 140 H280 L250 185 H70 Z" fill="#a0612a" stroke="#2b1a0c" stroke-width="5" stroke-linejoin="round"/>
+   <path d="M48 152 H272" stroke="#2b1a0c" stroke-width="3"/>
+   <circle cx="110" cy="166" r="6" fill="#2b1a0c"/><circle cx="160" cy="166" r="6" fill="#2b1a0c"/><circle cx="210" cy="166" r="6" fill="#2b1a0c"/>
+   <path d="M160 140 V20" stroke="#2b1a0c" stroke-width="6"/>
+   <path d="M100 40 Q160 30 220 40 Q230 85 220 125 Q160 115 100 125 Q90 85 100 40Z" fill="#fff" stroke="#2b1a0c" stroke-width="5"/>
+   <svg x="112" y="48" width="96" height="69" viewBox="0 0 120 86"><use href="#jolly"/></svg>
+   <path d="M160 22 L210 14 L205 32 L160 34Z" fill="#1f2326"/>
+   <circle cx="186" cy="23" r="5" fill="#7fe3ff"/>
+  </svg>
+  <h2 data-t="heroH"></h2>
+  <p style="max-width:520px;margin:0" data-t="heroP"></p>
+  <form class="namebox" id="nameform">
+   <input id="name" maxlength="20">
+   <button class="big" type="submit" data-t="go"></button>
+  </form>
+ </section>
+
+ <section id="map" class="hide">
+  <h2 class="maptitle" id="hello"></h2>
+  <div class="islands" id="islands"></div>
+  <div class="maptools"><button id="toPoster" class="ghost" data-t="seePoster"></button></div>
+ </section>
+
+ <section id="play" class="card hide">
+  <div class="qhead"><h2 id="qt"></h2><button id="back" class="ghost" data-t="toMap"></button></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div id="qbody"></div>
+ </section>
+
+ <section id="end" class="hide">
+  <div class="poster">
+   <h2 data-t="wanted"></h2>
+   <svg class="face" viewBox="0 0 200 150" aria-hidden="true">
+    <rect width="200" height="150" fill="#fff6dd"/>
+    <circle cx="100" cy="98" r="40" fill="#f2c59b" stroke="#2b1a0c" stroke-width="4"/>
+    <path d="M40 70 Q100 20 160 70 Q130 58 100 60 Q70 58 40 70Z" fill="#2b1a0c"/>
+    <path d="M52 64 Q100 48 148 64" stroke="#f5b700" stroke-width="4" fill="none"/>
+    <circle cx="86" cy="96" r="5" fill="#2b1a0c"/><circle cx="114" cy="96" r="5" fill="#2b1a0c"/>
+    <path d="M84 114 Q100 128 116 114" stroke="#2b1a0c" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="74" cy="110" r="6" fill="#f59a9a" opacity=".7"/><circle cx="126" cy="110" r="6" fill="#f59a9a" opacity=".7"/>
+   </svg>
+   <div class="who" id="pname"></div>
+   <p class="rank" id="prank"></p>
+   <div class="bounty"><svg class="coin" style="width:30px;height:30px"><use href="#coin"/></svg><span id="pgold"></span></div>
+   <p id="pinfo" style="margin:8px 0 16px;font-weight:700"></p>
+   <button id="endBack" class="big" data-t="toMap"></button>
+  </div>
+ </section>
+</div>
+
+<div id="modal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="mh">
+ <div class="card">
+  <h2 id="mh" data-t="resetQ"></h2>
+  <p style="margin:0;font-weight:700" data-t="resetP"></p>
+  <div class="tools" style="justify-content:center;margin:0">
+   <button id="resYes" class="big" data-t="resetYes"></button>
+   <button id="resNo" class="ghost" data-t="resetNo"></button>
+  </div>
+ </div>
+</div>
+
+<script>
+{
+const T={
+es:{title:'La Ruta del Tesoro',coins:'doblones',reset:'Empezar de cero',heroH:'Piratas de la Ciencia',heroP:'Navega por 9 islas, escribe las palabras secretas y descubre qué significan. Cada respuesta te da doblones de oro. ¡Al final tendrás tu propio cartel de recompensa!',namePh:'Nombre de la capitana',go:'¡A navegar!',seePoster:'Ver mi cartel de recompensa',toMap:'Volver al mapa',wanted:'SE BUSCA',
+ resetQ:'¿Empezar de cero?',resetP:'Se borrarán el nombre, los doblones y las estrellas de todas las islas.',resetYes:'Sí, borrar todo',resetNo:'No, seguir jugando',
+ hello:n=>`Capitana ${n}: elige una isla`,qn:(a,b)=>`Pregunta ${a} de ${b}`,write:'Escribe la palabra',mean:'¿Qué significa?',ord:'Ordena',hint:'Pista: ver letras',listen:'Escuchar la pregunta',check:'¡Comprobar!',answer:'Tu respuesta',layers:'Capas',stackLab:'Arriba: el espacio · Abajo: el suelo',
+ wrongT:'¡Casi, pirata!',wrongM:'Esa no es. Lee otra vez y prueba con otra.',ordT:'¡Esa no va ahora!',ord0:'Empieza por la que está pegada al suelo: donde vivimos nosotros.',ord1:p=>`Busca la capa que va justo encima de la ${p}.`,
+ almostT:'¡Casi perfecto!',almostM:'Las letras están bien, pero revisa las tildes (o la ñ). Puedes usar los botones de abajo.',helpT:'¡Te ayudo, grumete!',helpM:w=>`La palabra es: <b style="font-size:22px">${w}</b>. Escríbela tú para guardarla en tu cofre.`,noT:'¡Esa no es!',noM:'Inténtalo otra vez o pide una pista.',copyM:w=>`Cópiala con cuidado: <b>${w}</b>`,
+ r10:'¡Correcto a la primera!',r5:'¡Muy bien!',r2:'¡Conseguido!',plus:p=>`+${p} doblones`,next:'Siguiente',finIsl:'Terminar la isla',conq:'¡Isla conquistada!',earned:(e,m)=>`Has ganado ${e} de ${m} doblones en esta isla.`,again:' Vuelve otra vez para conseguir las 3 estrellas.',myPoster:'¡Ver mi cartel!',
+ ranks:['Grumete con ganas','Marinera valiente','Contramaestre','Primera oficial','Capitana de los Siete Mares de la Ciencia'],captain:'Capitana',noName:'Sin Nombre',allDone:'Por conquistar las 9 islas de las Ciencias. ¡Peligrosamente lista!',someDone:(n,m)=>`Islas conquistadas: ${n} de ${m}. ¡Sigue navegando para subir tu recompensa!`,voice:'es-ES',keys:'áéíóúñ'},
+en:{title:'The Treasure Route',coins:'doubloons',reset:'Start over',heroH:'Science Pirates!',heroP:'Sail across 9 islands, write the secret words and find out what they mean. Every answer earns you gold doubloons. At the end you get your very own WANTED poster!',namePh:"Captain's name",go:'Set sail!',seePoster:'See my WANTED poster',toMap:'Back to the map',wanted:'WANTED',
+ resetQ:'Start over?',resetP:'This deletes the name, the doubloons and the stars on every island.',resetYes:'Yes, delete it all',resetNo:'No, keep playing',
+ hello:n=>`Captain ${n}: pick an island`,qn:(a,b)=>`Question ${a} of ${b}`,write:'Write the word',mean:'What does it mean?',ord:'Put in order',hint:'Hint: show letters',listen:'Listen to the question',check:'Check!',answer:'Your answer',layers:'Layers',stackLab:'Top: space · Bottom: the ground',
+ wrongT:'Nearly, pirate!',wrongM:"That's not it. Read it again and try another one.",ordT:'Not that one yet!',ord0:'Start with the layer touching the ground, where we live.',ord1:p=>`Find the layer that goes right above the ${p}.`,
+ almostT:'Almost perfect!',almostM:'The letters are right, but check the accents.',helpT:"I'll help you, shipmate!",helpM:w=>`The word is: <b style="font-size:22px">${w}</b>. Write it yourself to put it in your treasure chest.`,noT:"That's not it!",noM:'Try again or ask for a hint.',copyM:w=>`Copy it carefully: <b>${w}</b>`,
+ r10:'Right first time!',r5:'Well done!',r2:'You got it!',plus:p=>`+${p} doubloons`,next:'Next',finIsl:'Finish the island',conq:'Island conquered!',earned:(e,m)=>`You won ${e} out of ${m} doubloons on this island.`,again:' Come back to win all 3 stars.',myPoster:'See my poster!',
+ ranks:['Eager cabin girl','Brave sailor','Boatswain','First mate','Captain of the Seven Seas of Science'],captain:'Captain',noName:'No Name',allDone:'For conquering all 9 Science islands. Dangerously clever!',someDone:(n,m)=>`Islands conquered: ${n} of ${m}. Keep sailing to raise your bounty!`,voice:'en-GB',keys:''}
+};
+// W = escribir, C = elegir (la primera opción es la correcta), O = ordenar. Cada campo: [español, inglés]
+const W=(c,a,e)=>({t:'w',c,a,e}),C=(c,o,e)=>({t:'c',c,o,e}),O=(c,o,e)=>({t:'o',c,o,e});
+const ISL=[
+{n:['Isla de los Materiales','Materials Island'],s:['Masa, volumen, longitud y propiedades','Mass, volume, length and properties'],c:'#e23b3b',q:[
+W(['Cantidad de materia que tiene un objeto. Se mide con la balanza, en kilos o gramos.','The amount of matter in an object. We measure it with scales, in kilograms or grams.'],[['masa'],['mass']],['La masa se mide con la balanza: kilogramos (kg) y gramos (g).','Mass is measured with scales: kilograms (kg) and grams (g).']),
+W(['Espacio que ocupa un objeto. Se mide en litros.','The space an object takes up. We measure it in litres.'],[['volumen'],['volume']],['Una botella grande tiene más volumen que un vaso.','A big bottle has more volume than a glass.']),
+W(['Lo que mide un objeto de largo. Se mide con regla o cinta métrica, en metros.','How long an object is. We measure it with a ruler or tape measure, in metres.'],[['longitud'],['length']],['La longitud se mide en metros (m) y centímetros (cm).','Length is measured in metres (m) and centimetres (cm).']),
+W(['La goma se estira y vuelve a su forma. Esa propiedad se llama...','A rubber band stretches and goes back to its shape. This property is called...'],[['elasticidad'],['elasticity']],['Elástico = se deforma y vuelve a su forma.','Elastic = it changes shape and goes back.']),
+W(['La plastilina cambia de forma y se queda así. Esa propiedad se llama...','Plasticine changes shape and stays that way. This property is called...'],[['plasticidad'],['plasticity']],['Plástico = se deforma y NO vuelve a su forma.','Plastic = it changes shape and does NOT go back.']),
+W(['Un material muy difícil de rayar, como el diamante, tiene mucha...','A material that is very hard to scratch, like diamond, has a lot of...'],[['dureza'],['hardness']],['Dureza = resistencia a ser rayado.','Hardness = how hard it is to scratch.']),
+W(['El azúcar se disuelve en el agua y desaparece. Tiene...','Sugar dissolves in water and disappears. It has...'],[['solubilidad'],['solubility']],['Soluble = se disuelve en agua (azúcar, sal). La arena no.','Soluble = it dissolves in water (sugar, salt). Sand does not.']),
+W(['Los materiales que el imán atrae, como el hierro, tienen...','Materials that a magnet pulls, like iron, have...'],[['magnetismo'],['magnetism']],['Magnetismo = ser atraído por un imán.','Magnetism = being pulled by a magnet.']),
+C(['Una cuerda aguanta mucho peso sin romperse. ¿Qué propiedad tiene?','A rope holds a lot of weight without breaking. What property does it have?'],[['Resistencia','Solubilidad','Plasticidad'],['Strength (resistance)','Solubility','Plasticity']],['Resistencia = aguantar golpes, peso o tirones sin romperse.','Strength = holding weight, knocks or pulls without breaking.']),
+C(['¿Con qué cuchara te quemarías antes al remover una sopa caliente?','Which spoon would burn your hand first in hot soup?'],[['Cuchara de metal','Cuchara de madera','Cuchara de plástico'],['A metal spoon','A wooden spoon','A plastic spoon']],['El metal es buen conductor térmico: deja pasar el calor.','Metal is a good thermal conductor: it lets heat pass through.']),
+C(['¿Por qué un guante de lana te protege del frío?','Why does a wool glove keep you warm?'],[['Porque es aislante térmico','Porque es elástico','Porque es magnético'],["It's a thermal insulator","It's elastic","It's magnetic"]],['Aislante térmico = no deja pasar el calor. Lana, madera y corcho son aislantes.',"Thermal insulator = it doesn't let heat pass. Wool, wood and cork are insulators."]),
+C(['Un tapón de corcho no se hunde en el agua. Eso es...',"A cork doesn't sink in water. That is..."],[['Flotabilidad','Dureza','Magnetismo'],['Buoyancy (it floats)','Hardness','Magnetism']],['Flotabilidad = flotar. Los materiales con poca densidad flotan.','Buoyancy = floating. Materials with low density float.']),
+C(['El aceite flota sobre el agua porque tiene menos...','Oil floats on water because it has less...'],[['Densidad','Longitud','Elasticidad'],['Density','Length','Elasticity']],['Densidad = cuánta masa cabe en un volumen. Lo menos denso flota encima.','Density = how much mass fits in a volume. Less dense things float on top.']),
+C(['Hielo, agua líquida y vapor son la misma sustancia en distinto...','Ice, liquid water and steam are the same substance in a different...'],[['Estado','Color','Olor'],['State','Colour','Smell']],['Los tres estados: sólido, líquido y gaseoso.','The three states: solid, liquid and gas.']),
+C(['El olor, el color y la textura los descubrimos con...','We find out smell, colour and texture with...'],[['Los sentidos','Una balanza','Un imán'],['Our senses','Scales','A magnet']],['Olemos, miramos y tocamos.','We smell, look and touch.'])]},
+{n:['Isla de la Energía','Energy Island'],s:['Formas de energía','Forms of energy'],c:'#f5b700',q:[
+W(['La energía de la luz, como la del Sol o una bombilla.','The energy of light, like from the Sun or a light bulb.'],[['luminosa'],['light','luminous','light energy']],['Luminosa = luz.','Light energy = light.']),
+W(['La energía del calor, como la de una hoguera.','The energy of heat, like from a campfire.'],[['térmica'],['heat','thermal','heat energy','thermal energy']],['Térmica = calor.','Thermal (heat) energy = warmth.']),
+W(['La energía de las cosas que se mueven, como una bici.','The energy of moving things, like a bike.'],[['mecánica'],['mechanical','kinetic','mechanical energy']],['Mecánica = movimiento.','Mechanical energy = movement.']),
+W(['La energía que llega por los cables y los enchufes.','The energy that comes through wires and plugs.'],[['eléctrica'],['electrical','electric','electricity','electrical energy']],['Eléctrica = la de los aparatos enchufados.','Electrical energy = what plugged-in machines use.']),
+W(['La energía guardada en los alimentos, las pilas y la gasolina.','The energy stored in food, batteries and petrol.'],[['química'],['chemical','chemical energy']],['Química = la que está guardada en sustancias.','Chemical energy = energy stored in substances.']),
+W(['La energía que sale del núcleo de los átomos, en las centrales nucleares.','The energy from the centre (nucleus) of atoms, in nuclear power stations.'],[['nuclear'],['nuclear','nuclear energy']],['Nuclear = del núcleo de los átomos.','Nuclear = from the nucleus of atoms.']),
+C(['Un barco navegando a toda velocidad tiene energía...','A ship sailing at full speed has ... energy'],[['Mecánica','Química','Nuclear'],['Mechanical','Chemical','Nuclear']],['Todo lo que se mueve tiene energía mecánica.','Everything that moves has mechanical energy.'])]},
+{n:['Isla de los Cambios','Island of Changes'],s:['Transformación de la energía','Energy transformation'],c:'#7b4ce0',q:[
+W(['Escribe el nombre del botón que pulsas para encender la luz.','Write the name of the thing you press to turn on the light.'],[['interruptor'],['switch','light switch']],['¡Ojo! Se escribe con una sola R: in-te-rrup-tor.','A light switch turns the light on and off.']),
+C(['Pulsas el interruptor y se enciende la bombilla. La energía eléctrica se transforma en...','You press the switch and the bulb lights up. Electrical energy changes into...'],[['Luminosa','Química','Nuclear'],['Light','Chemical','Nuclear']],['Eléctrica → luminosa. ¡El ejemplo de clase!','Electrical → light. The example from class!']),
+C(['Una estufa eléctrica: la energía eléctrica se transforma en...','An electric heater: electrical energy changes into...'],[['Térmica','Luminosa','Química'],['Heat (thermal)','Light','Chemical']],['Eléctrica → térmica.','Electrical → heat.']),
+C(['Un ventilador: la energía eléctrica se transforma en...','A fan: electrical energy changes into...'],[['Mecánica','Química','Nuclear'],['Mechanical','Chemical','Nuclear']],['Eléctrica → mecánica (las aspas se mueven).','Electrical → mechanical (the blades move).']),
+C(['Te comes un bocadillo y sales a correr. La energía química se transforma en...','You eat a sandwich and go for a run. Chemical energy changes into...'],[['Mecánica','Eléctrica','Nuclear'],['Mechanical','Electrical','Nuclear']],['Química (alimentos) → mecánica (movimiento).','Chemical (food) → mechanical (movement).']),
+C(['Un panel solar recibe la luz del Sol. La energía luminosa se transforma en...','A solar panel gets sunlight. Light energy changes into...'],[['Eléctrica','Química','Mecánica'],['Electrical','Chemical','Mechanical']],['Luminosa → eléctrica.','Light → electrical.']),
+W(['Cuando la energía cambia de una forma a otra, decimos que hay una...','When energy changes from one form to another, we call it a...'],[['transformación'],['transformation','change','conversion']],['La energía no desaparece: se transforma.',"Energy doesn't disappear: it transforms."])]},
+{n:['Isla de las Fuentes','Island of Sources'],s:['Energías renovables y no renovables','Renewable and non-renewable energy'],c:'#2f9e44',q:[
+W(['Energía que viene del Sol.','Energy that comes from the Sun.'],[['solar'],['solar']],['Solar = renovable. ¡El Sol no se acaba!',"Solar = renewable. The Sun won't run out!"]),
+W(['Energía que viene del viento, con molinos (aerogeneradores).','Energy that comes from the wind, using wind turbines.'],[['eólica'],['wind','wind energy','wind power']],['Eólica = renovable.','Wind energy = renewable.']),
+W(['Energía que viene del agua de los ríos y los embalses.','Energy that comes from the water in rivers and dams.'],[['hidráulica'],['hydroelectric','hydro','hydraulic','hydropower','water']],['Hidráulica = renovable.','Hydroelectric = renewable.']),
+W(['Líquido negro que sale de debajo de la tierra y con el que se hace la gasolina.','Black liquid from under the ground that is used to make petrol.'],[['petróleo'],['oil','petroleum','crude oil']],['Petróleo = NO renovable. Algún día se acabará.','Oil = NOT renewable. One day it will run out.']),
+W(['Piedra negra que se saca de las minas y se quema.','Black rock dug out of mines and burned.'],[['carbón'],['coal']],['Carbón = NO renovable.','Coal = NOT renewable.']),
+W(['Metal que se usa en las centrales nucleares.','Metal used in nuclear power stations.'],[['uranio'],['uranium']],['Uranio = NO renovable.','Uranium = NOT renewable.']),
+C(['¿Qué significa que una energía es RENOVABLE?','What does RENEWABLE energy mean?'],[['Que no se acaba nunca','Que se acaba pronto','Que es muy cara'],["It never runs out","It runs out soon","It's very expensive"]],['Renovable = no se agota. No renovable = algún día se acaba.','Renewable = never runs out. Non-renewable = will run out one day.']),
+C(['El gas natural es una energía...','Natural gas is...'],[['No renovable','Renovable'],['Non-renewable','Renewable']],['No renovables: carbón, petróleo, gas natural y uranio.','Non-renewable: coal, oil, natural gas and uranium.']),
+C(['La energía hidráulica es...','Hydroelectric energy is...'],[['Renovable','No renovable'],['Renewable','Non-renewable']],['Renovables: solar, hidráulica y eólica.','Renewable: solar, hydroelectric and wind.'])]},
+{n:['Isla del Cielo','Sky Island'],s:['Las capas de la atmósfera','Layers of the atmosphere'],c:'#1c7ed6',q:[
+C(['¿Qué es la atmósfera?','What is the atmosphere?'],[['La capa de aire que rodea la Tierra','El agua de los océanos','El centro de la Tierra'],['The layer of air around the Earth','The water in the oceans','The centre of the Earth']],['La atmósfera es el aire que envuelve la Tierra. Tiene 5 capas.','The atmosphere is the air around the Earth. It has 5 layers.']),
+O(['Pulsa las capas en orden, empezando por la que está pegada al suelo.','Tap the layers in order, starting with the one touching the ground.'],[['Troposfera','Estratosfera','Mesosfera','Termosfera','Exosfera'],['Troposphere','Stratosphere','Mesosphere','Thermosphere','Exosphere']],['Truco: «Tú Estás Mirando Tu Estrella» = Tropo, Estrato, Meso, Termo, Exo.','Trick: "The Silly Monkey Took Eggs" = Tropo, Strato, Meso, Thermo, Exo.']),
+W(['La capa donde vivimos, donde se forman las nubes y llueve.','The layer where we live, where clouds form and it rains.'],[['troposfera'],['troposphere']],['Troposfera = la de abajo, la nuestra.','Troposphere = the bottom one, ours.']),
+W(['La capa donde está la capa de ozono, que nos protege de los rayos del Sol.',"The layer with the ozone layer, which protects us from the Sun's rays."],[['estratosfera'],['stratosphere']],['Estratosfera = la segunda capa.','Stratosphere = the second layer.']),
+W(['La capa más alta de todas, donde giran los satélites.','The highest layer of all, where satellites orbit.'],[['exosfera'],['exosphere']],['Exosfera = la de fuera del todo.','Exosphere = the outermost one.']),
+C(['Las estrellas fugaces (meteoritos que se queman) se ven en la...','Shooting stars (meteors burning up) happen in the...'],[['Mesosfera','Troposfera','Exosfera'],['Mesosphere','Troposphere','Exosphere']],['Mesosfera = la capa del medio.','Mesosphere = the middle layer.']),
+C(['Las auroras boreales aparecen en la...','The Northern Lights appear in the...'],[['Termosfera','Troposfera','Estratosfera'],['Thermosphere','Troposphere','Stratosphere']],['Termosfera: allí hace muchísimo calor.',"Thermosphere: it's extremely hot up there."])]},
+{n:['Isla del Tiempo','Weather Island'],s:['Tiempo atmosférico y clima','Weather and climate'],c:'#0ca678',q:[
+C(['«Hoy llueve y hace 12 grados.» Eso es...','"Today it\'s raining and 12 degrees." That is...'],[['El tiempo atmosférico','El clima'],['The weather','The climate']],['El tiempo es lo que pasa en un lugar en un momento concreto.','Weather is what happens in one place at one moment.']),
+C(['«En Sevilla los veranos son muy calurosos todos los años.» Eso es...','"In Ireland it rains a lot every single year." That is...'],[['El clima','El tiempo atmosférico'],['The climate','The weather']],['El clima es el tiempo que suele hacer en un lugar durante muchos años.','Climate is the usual weather in a place over many years.']),
+W(['El tiempo que suele hacer en un lugar durante muchos años se llama...','The usual weather in a place over many years is called...'],[['clima'],['climate']],['Clima = muchos años. Tiempo = ahora.','Climate = many years. Weather = now.']),
+W(['Completa: el estado de la atmósfera hoy, en este lugar, es el tiempo...','How the atmosphere is today, in this place, is called the...'],[['atmosférico'],['weather']],['Atmosférico lleva tilde: at-mos-FÉ-ri-co.','Weather = here and now.']),
+C(['¿Qué frase habla del TIEMPO atmosférico?','Which sentence is about the WEATHER?'],[['Mañana nevará en la montaña','En Canarias casi siempre hace buena temperatura','En el norte llueve mucho cada año'],["Tomorrow it will snow in the mountains","In Florida it's warm almost all year","In Ireland it rains a lot every year"]],['«Mañana» es un momento concreto: es el tiempo.','"Tomorrow" is one moment, so it\'s the weather.'])]},
+{n:['Isla de los Factores','Factors Island'],s:['Latitud, altitud y cercanía al mar','Latitude, altitude and distance from the sea'],c:'#e8590c',q:[
+W(['La distancia de un lugar al ecuador (la línea del centro de la Tierra).','How far a place is from the equator (the line around the middle of the Earth).'],[['latitud'],['latitude']],['Cerca del ecuador hace más calor; lejos, más frío.',"Near the equator it's hotter; far away it's colder."]),
+W(['La altura de un lugar sobre el nivel del mar.','How high a place is above sea level.'],[['altitud'],['altitude']],['Cuanto más alto, más frío.','The higher you go, the colder it gets.']),
+C(['Subes a lo alto de una montaña. La temperatura...','You climb to the top of a mountain. The temperature...'],[['Baja: hace más frío','Sube: hace más calor','No cambia'],['Goes down: colder','Goes up: hotter',"Doesn't change"]],['Por eso las montañas altas tienen nieve.',"That's why high mountains have snow."]),
+C(['Los lugares que están cerca del ecuador son...','Places near the equator are...'],[['Más cálidos','Más fríos'],['Warmer','Colder']],['Allí los rayos del Sol llegan más directos.',"The Sun's rays hit them more directly."]),
+C(['Las ciudades que están junto al mar tienen temperaturas...','Cities by the sea have temperatures that are...'],[['Más suaves','Más extremas'],['Milder','More extreme']],['El mar suaviza: ni tanto frío ni tanto calor.','The sea keeps it mild: not too cold, not too hot.']),
+C(['¿Cuáles son los tres factores del clima?','What are the three climate factors?'],[['Latitud, altitud y cercanía al mar','Color, olor y textura','Sol, viento y agua'],['Latitude, altitude and distance from the sea','Colour, smell and texture','Sun, wind and water']],['¡Exacto!','Exactly!'])]},
+{n:['Isla del Observatorio','Observatory Island'],s:['La estación meteorológica','The weather station'],c:'#c2255c',q:[
+W(['Aparato que indica hacia dónde sopla el viento.','Tool that shows which way the wind is blowing.'],[['veleta'],['wind vane','weather vane','weathervane']],['Veleta = dirección del viento.','Wind vane = wind direction.']),
+W(['Aparato que mide la temperatura.','Tool that measures temperature.'],[['termómetro'],['thermometer']],['Termómetro = temperatura.','Thermometer = temperature.']),
+W(['Aparato que mide la presión del aire.','Tool that measures air pressure.'],[['barómetro'],['barometer']],['Barómetro = presión.','Barometer = pressure.']),
+W(['Aparato con cazoletas que giran y mide la velocidad del viento.','Tool with spinning cups that measures wind speed.'],[['anemómetro'],['anemometer']],['Anemómetro = velocidad del viento.','Anemometer = wind speed.']),
+W(['Aparato que mide cuánta lluvia ha caído.','Tool that measures how much rain has fallen.'],[['pluviómetro'],['rain gauge','raingauge','pluviometer']],['Pluviómetro = lluvia.','Rain gauge = rain.']),
+C(['¿Qué aparato te dice si el viento sopla rápido o despacio?','Which tool tells you if the wind is fast or slow?'],[['Anemómetro','Veleta','Barómetro'],['Anemometer','Wind vane','Barometer']],['Veleta = hacia dónde; anemómetro = qué velocidad.','Wind vane = which way; anemometer = how fast.'])]},
+{n:['Isla de España','Climate Island'],s:['Los climas de España','Climates in English-speaking countries'],c:'#5c940d',q:[
+W(['Clima del norte (Galicia, Asturias, Cantabria...): llueve mucho todo el año y las temperaturas son suaves.','Climate of Ireland and the UK: lots of rain all year and mild temperatures.'],[['atlántico'],['atlantic','oceanic']],['Clima atlántico = verde y lluvioso.','Atlantic (oceanic) climate = green and rainy.']),
+W(['Clima de las zonas altas: inviernos muy fríos y con nieve. Clima de...','Climate of high places like the Rocky Mountains (USA and Canada): very cold, snowy winters.'],[['montaña','de montaña'],['mountain','alpine']],['Clima de montaña = mucho frío y nieve.','Mountain climate = very cold with snow.']),
+W(['Clima de la costa del Mediterráneo: veranos calurosos y secos, inviernos suaves.','Climate of California (USA) and Perth (Australia): hot, dry summers and mild winters.'],[['mediterráneo'],['mediterranean']],['Clima mediterráneo = mucho sol y poca lluvia.','Mediterranean climate = lots of sun, not much rain.']),
+W(['Clima de las islas Canarias: temperaturas agradables todo el año y poca lluvia.','Climate of Florida (USA) and Brisbane (Australia): warm almost all year round, with mild winters.'],[['subtropical'],['subtropical']],['Clima subtropical = primavera casi todo el año.','Subtropical climate = warm nearly all year.']),
+C(['¿Qué clima tiene Cantabria?','What climate does Ireland have?'],[['Atlántico','Mediterráneo','Subtropical'],['Atlantic (oceanic)','Mediterranean','Subtropical']],['¡Por eso está todo tan verde!',"That's why it's so green!"]),
+C(['¿Dónde hay clima subtropical?','Where is there a subtropical climate?'],[['En las islas Canarias','En los Pirineos','En Galicia'],['In Florida','In the Rocky Mountains','In Ireland']],['¡Exacto!','Exactly!'])]}
+];
+const KEY='ruta-tesoro-ciencias-v1';
+let S={name:'',gold:0,done:{},lang:'es'};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let L=S.lang==='en'?1:0;const t=()=>T[L?'en':'es'];
+const $=s=>document.querySelector(s);
+const norm=s=>s.toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!¡]/g,'');
+const strip=s=>norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let ac=null;
+const tone=(f,d=.12,type='triangle')=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+const yay=()=>{tone(660);setTimeout(()=>tone(880),110);setTimeout(()=>tone(1320,.2),220)};
+const boo=()=>tone(180,.25,'sawtooth');
+
+let view='start',redraw=()=>{};
+const show=id=>{view=id;for(const s of ['start','map','play','end'])$('#'+s).classList.toggle('hide',s!==id);window.scrollTo(0,0)};
+const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const total=ISL.reduce((a,i)=>a+i.q.length*10,0);
+const rank=g=>t().ranks[g>=total*.95?4:g>=total*.75?3:g>=total*.5?2:g>=total*.25?1:0];
+const paintGold=()=>{$('#gold').textContent=S.gold.toLocaleString(L?'en-GB':'es-ES')};
+
+function applyStatic(){
+ document.documentElement.lang=L?'en':'es';document.title=t().title;
+ document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t()[el.dataset.t]);
+ $('#name').placeholder=t().namePh;$('#name').setAttribute('aria-label',t().namePh);
+ $('#les').setAttribute('aria-pressed',!L);$('#len').setAttribute('aria-pressed',!!L);paintGold();
+}
+function setLang(l){L=l;S.lang=l?'en':'es';save();applyStatic();
+ if(view==='map')drawMap();else if(view==='play')redraw();else if(view==='end')poster();tone(500)}
+
+function drawMap(){
+ $('#hello').textContent=t().hello(S.name);
+ $('#islands').innerHTML=ISL.map((il,i)=>{const d=S.done[i];return `<button class="isl${d?' done':''}" data-i="${i}" style="color:${il.c}">
+  <svg viewBox="0 0 150 100" aria-hidden="true"><use href="#island"/></svg>
+  <b>${i+1}. ${il.n[L]}</b><small>${il.s[L]}</small><span class="stars">${d?starTxt(d):''}</span></button>`}).join('');
+ paintGold();show('map');
+}
+
+let I,Q,order,earned,tries,hints,copy,placed,optOrder,poolOrder;
+function startIsland(i){I=i;Q=0;earned=0;order=shuffle(ISL[i].q.map((_,k)=>k));show('play');newQ()}
+function newQ(){const q=ISL[I].q[order[Q]];tries=0;hints=0;copy=false;placed=[];
+ optOrder=q.t==='c'?shuffle(q.o[0].map((_,k)=>k)):[];poolOrder=q.t==='o'?shuffle(q.o[0].map((_,k)=>k)):[];renderQ()}
+function renderQ(){
+ redraw=renderQ;
+ const il=ISL[I],q=il.q[order[Q]],x=t();
+ $('#qt').textContent=il.n[L];$('#qt').style.color=il.c;
+ $('#prog').style.width=(Q/order.length*100)+'%';
+ const n=`<p class="lab">${x.qn(Q+1,order.length)}</p>`;let h='';
+ if(q.t==='w'){
+  h=`${n}<p class="kind">${x.write}</p><p class="clue">${q.c[L]}</p>
+  <form class="row" id="wf"><input id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${x.answer}"><button class="big" type="submit">${x.check}</button></form>
+  ${x.keys?`<div class="keys">${[...x.keys].map(k=>`<button class="k" type="button" data-k="${k}">${k}</button>`).join('')}</div>`:''}
+  <div class="tools"><button id="hint" class="ghost" type="button">${x.hint}</button></div>
+  <div class="hl" id="hl"></div>`;
+ }else if(q.t==='c'){
+  h=`${n}<p class="kind">${x.mean}</p><p class="clue">${q.c[L]}</p><div class="opts">${optOrder.map(k=>`<button data-k="${k}">${q.o[L][k]}</button>`).join('')}</div>`;
+ }else{
+  h=`${n}<p class="kind">${x.ord}</p><p class="clue">${q.c[L]}</p><div class="order"><div><p class="lab">${x.layers}</p><div class="pool">${poolOrder.filter(k=>!placed.includes(k)).map(k=>`<button data-k="${k}">${q.o[L][k]}</button>`).join('')}</div></div>
+  <div><p class="lab">${x.stackLab}</p><div class="stack" id="stack">${placed.map((k,j)=>`<div class="chip">${j+1}. ${q.o[L][k]}</div>`).join('')}</div></div></div>`;
+ }
+ $('#qbody').innerHTML=h+'<div id="fb"></div>';
+ if(q.t==='w'){
+  const inp=$('#ans');inp.focus({preventScroll:true});
+  $('#wf').onsubmit=e=>{e.preventDefault();checkW(q)};
+  document.querySelectorAll('.k').forEach(b=>b.onclick=()=>{const p=inp.selectionStart??inp.value.length;inp.value=inp.value.slice(0,p)+b.dataset.k+inp.value.slice(inp.selectionEnd??p);inp.focus();inp.setSelectionRange(p+1,p+1)});
+  const w=q.a[L][0];
+  const paintHint=()=>{let c=0;$('#hl').textContent=hints?[...w].map(ch=>ch===' '?' ':(c++<hints?ch:'_')).join(''):'';$('#hint').disabled=hints>=w.replace(/ /g,'').length};
+  $('#hint').onclick=()=>{hints++;paintHint();tone(520)};paintHint();
+ }else if(q.t==='c'){
+  document.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+   if(b.dataset.k==='0'){b.classList.add('ok');document.querySelectorAll('.opts button').forEach(y=>y.disabled=true);win(q,tries===0?10:tries===1?5:2)}
+   else{b.classList.add('no');b.disabled=true;tries++;boo();fb('bad',x.wrongT,x.wrongM)}
+  });
+ }else{
+  document.querySelectorAll('.pool button').forEach(b=>b.onclick=()=>{
+   const k=+b.dataset.k;
+   if(k===placed.length){placed.push(k);b.remove();const c=document.createElement('div');c.className='chip';c.textContent=`${placed.length}. ${q.o[L][k]}`;$('#stack').appendChild(c);tone(600+placed.length*80);
+    if(placed.length===q.o[0].length)win(q,tries===0?10:tries<3?5:2);else $('#fb').innerHTML=''}
+   else{tries++;boo();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');fb('bad',x.ordT,placed.length?x.ord1(q.o[L][placed.length-1]):x.ord0)}
+  });
+ }
+}
+function fb(k,a,m){$('#fb').innerHTML=`<div class="msg ${k}"><strong>${a}</strong>${m}</div>`}
+function checkW(q){
+ const x=t(),inp=$('#ans'),v=norm(inp.value),ans=q.a[L];if(!v)return;
+ if(ans.some(a=>norm(a)===v)){inp.disabled=true;document.querySelectorAll('.keys button,.tools button,#wf button').forEach(b=>b.disabled=true);
+  win(q,copy?2:(tries===0&&hints===0?10:5));return}
+ tries++;boo();
+ if(ans.some(a=>strip(a)===strip(v))){fb('meh',x.almostT,x.almostM);return}
+ if(tries>=2&&!copy){copy=true;fb('meh',x.helpT,x.helpM(ans[0]));inp.value='';inp.focus();return}
+ fb('bad',x.noT,copy?x.copyM(ans[0]):x.noM);
+}
+function win(q,pts){
+ earned+=pts;S.gold+=pts;save();paintGold();yay();
+ const showWin=()=>{const x=t();
+  $('#fb').innerHTML=`<div class="msg good"><strong>${pts===10?x.r10:pts===5?x.r5:x.r2} ${x.plus(pts)}</strong>${q.e[L]}</div><button class="big next" id="nx">${Q+1<order.length?x.next:x.finIsl}</button>`;
+  $('#nx').onclick=()=>{Q++;Q<order.length?newQ():finish()};$('#nx').focus({preventScroll:true})};
+ showWin();
+ redraw=function again(){renderQ();redraw=again;$('#qbody').querySelectorAll('button,input').forEach(b=>b.disabled=true);if(q.t==='w')$('#ans').value=q.a[L][0];showWin()};
+}
+function finish(){
+ const max=order.length*10,st=earned/max>=.9?3:earned/max>=.6?2:1;
+ S.done[I]=Math.max(S.done[I]||0,st);save();$('#prog').style.width='100%';
+ const paint=()=>{const x=t(),all=ISL.every((_,i)=>S.done[i]);$('#qt').textContent=ISL[I].n[L];
+  $('#qbody').innerHTML=`<div class="result"><h2 style="font-size:40px;color:var(--green)">${x.conq}</h2><div class="stars">${starTxt(st)}</div>
+  <p style="margin:0;font-weight:800">${x.earned(earned,max)}${st<3?x.again:''}</p>
+  <div class="tools" style="justify-content:center"><button class="big" id="rm">${x.toMap}</button>${all?`<button class="big" id="rp" style="background:var(--gold);color:var(--ink)">${x.myPoster}</button>`:''}</div></div>`;
+  $('#rm').onclick=drawMap;if(all)$('#rp').onclick=poster};
+ paint();redraw=paint;
+ [523,659,784,1047].forEach((f,k)=>setTimeout(()=>tone(f,.25),k*140));
+}
+function poster(){
+ const n=Object.keys(S.done).length,x=t();
+ $('#pname').textContent=S.name?`${x.captain} ${S.name}`:x.captain;$('#prank').textContent=rank(S.gold);
+ $('#pgold').textContent=S.gold.toLocaleString(L?'en-GB':'es-ES')+' '+x.coins;
+ $('#pinfo').textContent=n===ISL.length?x.allDone:x.someDone(n,ISL.length);
+ show('end');
+}
+$('#nameform').onsubmit=e=>{e.preventDefault();S.name=$('#name').value.trim()||t().noName;save();tone(440);drawMap()};
+$('#islands').onclick=e=>{const b=e.target.closest('.isl');if(b){tone(500);startIsland(+b.dataset.i)}};
+$('#back').onclick=drawMap;$('#toPoster').onclick=poster;$('#endBack').onclick=drawMap;
+$('#les').onclick=()=>setLang(0);$('#len').onclick=()=>setLang(1);
+const modal=$('#modal');
+$('#reset').onclick=()=>{modal.classList.remove('hide');$('#resNo').focus()};
+$('#resNo').onclick=()=>{modal.classList.add('hide');$('#reset').focus()};
+modal.onclick=e=>{if(e.target===modal)$('#resNo').click()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.classList.contains('hide'))$('#resNo').click()});
+$('#resYes').onclick=()=>{S={name:'',gold:0,done:{},lang:S.lang};save();modal.classList.add('hide');$('#name').value='';paintGold();show('start');tone(300,.3)};
+applyStatic();
+if(S.name)drawMap();
+}
+</script>
+</body>
+</html>

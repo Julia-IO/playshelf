@@ -64,3 +64,15 @@ describe("Splat! Art Studio", () => {
     expect(resources.find((game) => game.slug === "splat-art-studio")?.ages).toBe("7+");
   });
 });
+describe("La Ruta del Tesoro", () => {
+  it("belongs to Physics and Earth & Space", () => {
+    expect(resourcesFor("physics").map((g) => g.slug)).toContain("la-ruta-del-tesoro");
+    expect(resourcesFor("earth-space").map((g) => g.slug)).toContain("la-ruta-del-tesoro");
+  });
+  it("has the requested 7+ age label", () => {
+    expect(resources.find((g) => g.slug === "la-ruta-del-tesoro")?.ages).toBe("7+");
+  });
+  it("never uses computer voice narration", () => {
+    expect(readFileSync("public/games/la-ruta-del-tesoro.html", "utf8")).not.toMatch(/speechSynthesis|SpeechSynthesisUtterance/);
+  });
+});

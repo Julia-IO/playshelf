@@ -34,7 +34,7 @@ export const subjects: Subject[] = [
 export const resources: Resource[] = [
   {
     slug: "la-ruta-del-tesoro",
-    name: "La Ruta del Tesoro",
+    name: "The Treasure Route",
     file: "/games/la-ruta-del-tesoro.html",
     thumb: rutaThumbnail.url,
     subjects: ["physics", "earth-space"],
@@ -42,7 +42,7 @@ export const resources: Resource[] = [
     dateAdded: "Dec 1, 2026",
     tags: ["Science", "Matter", "Energy", "Atmosphere", "Weather", "English & Spanish"],
     description:
-      "Sail a pirate ship across nine science islands and collect gold doubloons. Answer questions about matter, energy, magnets, the layers of the atmosphere and the weather to earn your Captain of the Seven Seas of Science poster. Playable in Spanish and English.",
+      "Sail a pirate ship across nine science islands and collect gold doubloons. Answer questions about matter, energy, magnets, the layers of the atmosphere and the weather to earn your Captain of the Seven Seas of Science poster. Playable in English and Spanish.",
     color: "dot-blue",
   },
   {

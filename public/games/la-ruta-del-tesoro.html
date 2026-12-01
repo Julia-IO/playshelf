@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>La Ruta del Tesoro</title>
+<title>The Treasure Route</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Luckiest+Guy&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -335,7 +335,7 @@ C(['¿Qué clima tiene Cantabria?','What climate does Ireland have?'],[['Atlánt
 C(['¿Dónde hay clima subtropical?','Where is there a subtropical climate?'],[['En las islas Canarias','En los Pirineos','En Galicia'],['In Florida','In the Rocky Mountains','In Ireland']],['¡Exacto!','Exactly!'])]}
 ];
 const KEY='ruta-tesoro-ciencias-v1';
-let S={name:'',gold:0,done:{},lang:'es'};
+let S={name:'',gold:0,done:{},lang:'en'};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let L=S.lang==='en'?1:0;const t=()=>T[L?'en':'es'];

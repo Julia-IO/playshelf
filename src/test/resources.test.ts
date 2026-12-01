@@ -64,7 +64,7 @@ describe("Splat! Art Studio", () => {
     expect(resources.find((game) => game.slug === "splat-art-studio")?.ages).toBe("7+");
   });
 });
-describe("La Ruta del Tesoro", () => {
+describe("The Treasure Route", () => {
   it("belongs to Physics and Earth & Space", () => {
     expect(resourcesFor("physics").map((g) => g.slug)).toContain("la-ruta-del-tesoro");
     expect(resourcesFor("earth-space").map((g) => g.slug)).toContain("la-ruta-del-tesoro");

@@ -38,3 +38,4 @@ use the editor.
 - Homepage sharing uses a compressed 1200×630 JPEG rendition of its artwork, hosted through an asset pointer and tagged only in the leaf route; this avoids oversized downloads and inherited game previews.
 - Animated homepage sharing uses a silent, faststart H.264 clip through an asset pointer and leaf-only og:video tags while preserving the JPEG fallback; this supports Apple Messages without replacing other apps' still previews.
 - Keep save-to-device instructions in an on-demand homepage dialog using existing UI controls; manifest-only installation needs no service worker or offline caching.
+- Long Division Coach groups options in a native disclosure on small screens and keeps them expanded on desktop, so settings do not push the notebook and answers off-screen.

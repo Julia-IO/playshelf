@@ -40,13 +40,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 <header class="top">
   <h1 data-t="title">Long division, step by step</h1>
   <span class="stars"><span data-t="stars">Stars</span> ★ <b id="stars">0</b></span>
+</header>
+<details class="settings" id="settings">
+  <summary data-t="settings">Game settings</summary>
+  <div class="preferences">
   <div class="tg" role="group" aria-label="Language">
     <button id="lEn" aria-pressed="true">English</button><button id="lEs" aria-pressed="false">Español</button>
   </div>
   <div class="tg" role="group" aria-label="Layout">
     <button id="yBus" aria-pressed="true" data-t="bus">Bus stop</button><button id="yCasa" aria-pressed="false" data-t="casa">Casita</button>
   </div>
-</header>
+  </div>
 <nav class="levels" aria-label="Levels">
   <button data-lv="1" aria-pressed="true" data-t="l1">Easy</button>
   <button data-lv="2" aria-pressed="false" data-t="l2">Medium</button>
@@ -60,6 +64,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
     <button type="submit" data-t="go">Go</button>
   </form>
 </nav>
+</details>
 
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;padding:0 max(4vw,14px) 40px;max-width:1240px;margin:auto;align-items:start}
@@ -113,6 +118,50 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .done .big{font-family:Kalam,cursive;font-weight:700;font-size:clamp(30px,5vw,44px);line-height:1.1;margin:6px 0}
 .done .chk{color:var(--soft);font-family:Kalam,cursive;font-size:20px}
 .newb{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;min-height:56px;font-size:20px;width:100%}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.top h1{font-size:32px;line-height:1.2}
+.stars{flex-shrink:0}
+.settings{max-width:1240px;margin:0 auto 14px;padding:0 max(4vw,14px)}
+.settings summary{cursor:pointer;min-height:44px;align-content:center;font-weight:700;color:var(--blue)}
+.settings summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.preferences{display:flex;gap:16px;margin-bottom:10px}
+.settings .levels{padding:0}
+@media(min-width:821px){.settings summary{display:none}}
+@media(max-width:820px){
+  body{font-size:16px}
+  .top{padding:12px 12px 4px;gap:10px}
+  .top h1{font-size:20px}
+  .stars{font-size:13px}
+  .stars b{font-size:16px}
+  .settings{padding:0 12px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+  .preferences{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:4px}
+  .tg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .tg button{font-size:13px;padding:0 4px;border-radius:8px}
+  .settings .levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-bottom:12px}
+  .levels>button{font-size:14px;padding:0 6px;border-radius:8px}
+  .own{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,.65fr) auto;gap:6px;margin:4px 0 0}
+  .own label{grid-column:1/-1;font-size:14px}
+  .own input{width:100%;padding:0 8px;border-radius:8px}
+  .own button{padding:0 12px;border-radius:8px}
+  .main{gap:12px;padding:0 12px 20px}
+  .book{--c:32px;min-height:112px;padding:14px 10px;border-left-width:6px;border-radius:4px 8px 8px 4px}
+  .cap{font-size:12px;line-height:1.4;margin-top:6px}
+  .coach{padding:12px;gap:10px;border-radius:8px}
+  .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .chips span{padding:3px 6px;font-size:12px;text-align:center}
+  .qq{font-size:20px;text-wrap:initial}
+  .sub,.fb,.hint{font-size:14px}
+  .fb:empty{display:none}
+  .entry{min-height:48px;font-size:32px;border-radius:8px;letter-spacing:0}
+  .pad{gap:6px}
+  .pad button{min-height:44px;font-size:20px;border-radius:8px}
+  .yn button{min-height:48px;font-size:18px;border-radius:8px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .row2 button{padding:6px;font-size:13px;border-radius:8px}
+  .tt{grid-template-columns:repeat(2,minmax(0,1fr));font-size:16px}
+  .done .big{font-size:30px;overflow-wrap:anywhere}
+  .done .chk{font-size:17px}
+}
 </style>
   <section class="coach" id="coach"></section>
 </main>
@@ -120,7 +169,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 <script>
 {
 const T={
-en:{title:"Long division, step by step",stars:"Stars",bus:"Bus stop",casa:"Casita",l1:"Easy",l2:"Medium",l3:"Big",l4:"÷ two digits",own:"Homework:",go:"Go",
+en:{title:"Long division, step by step",settings:"Game settings",stars:"Stars",bus:"Bus stop",casa:"Casita",l1:"Easy",l2:"Medium",l3:"Big",l4:"÷ two digits",own:"Homework:",go:"Go",
 cap:"Yellow = the number you are working on. Red dots = digits already brought down.",
 steps:["Divide","Multiply","Subtract","Bring down"],
 chunk:(d,v)=>`Does ${d} fit into ${v}?`,chunkSub:"Look at the yellow number. If it's too small, we take one more digit.",
@@ -149,7 +198,7 @@ hBring:"Look for the red arrow in the top number.",
 doneT:"You did it!",rem:"remainder",check:"Check",next:"New division",
 tiny:(n,d)=>`${d} doesn't fit into ${n} even once, so the answer is 0 remainder ${n}. Try a bigger number!`,
 bad:"Type a number to divide and a number from 1 to 99."},
-es:{title:"Divisiones largas, paso a paso",stars:"Estrellas",bus:"Bus stop",casa:"Casita",l1:"Fácil",l2:"Media",l3:"Grande",l4:"÷ dos cifras",own:"Deberes:",go:"Vamos",
+es:{title:"Divisiones largas, paso a paso",settings:"Opciones del juego",stars:"Estrellas",bus:"Bus stop",casa:"Casita",l1:"Fácil",l2:"Media",l3:"Grande",l4:"÷ dos cifras",own:"Deberes:",go:"Vamos",
 cap:"Amarillo = el número con el que trabajas. Puntos rojos = cifras que ya has bajado.",
 steps:["Divide","Multiplica","Resta","Baja"],
 chunk:(d,v)=>`¿Cabe el ${d} en el ${v}?`,chunkSub:"Mira el número amarillo. Si es pequeño, cogemos una cifra más.",
@@ -374,6 +423,9 @@ $("own").addEventListener("submit",e=>{
 });
 function alertBox(){if(P){P.fb=t().bad;P.fbc="bad";renderCoach()}}
 
+const wideScreen=matchMedia("(min-width:821px)");
+$("settings").open=wideScreen.matches;
+wideScreen.addEventListener("change",e=>{$("settings").open=e.matches});
 gen(1);
 }
 </script>

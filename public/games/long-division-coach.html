@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Long Division Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, patient teacher at the kitchen table; one step at a time
+   IDEA: a squared school exercise notebook with pencil digits and a highlighter
+   PICTURE: the division itself, written large on squared paper, growing as she works
+   COLOUR+TYPE: paper white, graphite ink, teacher's red pen, yellow highlighter; Kalam digits, Andika text
+   LAYOUT: notebook left, coach card right; stacks on phones (notebook, then coach) */
+:root{color-scheme:light dark;--bg:light-dark(#eef3fb,#121722);--paper:light-dark(#fffefa,#1b2230);--grid:light-dark(rgba(42,91,215,.16),rgba(140,170,230,.13));--ink:light-dark(#23262d,#e9ecf3);--soft:light-dark(#5d6472,#a7afc0);--red:light-dark(#d2332f,#ff6f66);--hl:light-dark(#fff27a,rgba(255,226,70,.30));--blue:light-dark(#2a5bd7,#7fa2ff);--ok:light-dark(#1f8a4c,#58d68d);--card:light-dark(#ffffff,#1b2230);--line:light-dark(#d9e1ef,#2c3546)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Andika,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:18px max(4vw,14px) 8px;max-width:1240px;margin:auto}
+.top h1{font-size:clamp(26px,4vw,36px);line-height:1.05;margin:0;flex:1 1 260px}
+.stars{font-weight:700;color:var(--soft);white-space:nowrap}
+.stars b{color:var(--ink);font-size:20px}
+.tg{display:flex;gap:6px}
+.tg button{font-size:15px}
+.tg button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.levels{display:flex;flex-wrap:wrap;gap:8px;padding:4px max(4vw,14px) 14px;max-width:1240px;margin:auto;align-items:center}
+.levels button[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
+.own{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.own input{width:6.5em;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
+.own span{font-weight:700}
+</style>
+<header class="top">
+  <h1 data-t="title">Long division, step by step</h1>
+  <span class="stars"><span data-t="stars">Stars</span> ★ <b id="stars">0</b></span>
+  <div class="tg" role="group" aria-label="Language">
+    <button id="lEn" aria-pressed="true">English</button><button id="lEs" aria-pressed="false">Español</button>
+  </div>
+  <div class="tg" role="group" aria-label="Layout">
+    <button id="yBus" aria-pressed="true" data-t="bus">Bus stop</button><button id="yCasa" aria-pressed="false" data-t="casa">Casita</button>
+  </div>
+</header>
+<nav class="levels" aria-label="Levels">
+  <button data-lv="1" aria-pressed="true" data-t="l1">Easy</button>
+  <button data-lv="2" aria-pressed="false" data-t="l2">Medium</button>
+  <button data-lv="3" aria-pressed="false" data-t="l3">Big</button>
+  <button data-lv="4" aria-pressed="false" data-t="l4">÷ two digits</button>
+  <form class="own" id="own">
+    <label for="oN" data-t="own">Homework:</label>
+    <input id="oN" inputmode="numeric" maxlength="7" placeholder="845" aria-label="Number to divide">
+    <span>÷</span>
+    <input id="oD" inputmode="numeric" maxlength="2" placeholder="7" aria-label="Divide by">
+    <button type="submit" data-t="go">Go</button>
+  </form>
+</nav>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;padding:0 max(4vw,14px) 40px;max-width:1240px;margin:auto;align-items:start}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.book{--c:clamp(28px,6.4vw,50px);--sg:calc(var(--c)*.6);--gp:calc(var(--c)*.45);background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:calc(var(--c)/2) calc(var(--c)/2);border-radius:6px 18px 18px 6px;box-shadow:0 1px 0 var(--line),0 14px 30px -18px rgba(20,40,90,.45);border-left:10px solid var(--red);padding:clamp(18px,4vw,40px);min-height:360px;display:flex;justify-content:center;align-items:flex-start;overflow-x:auto}
+.sheet{display:grid;grid-auto-rows:var(--c);font-family:Kalam,cursive;font-weight:700;font-size:calc(var(--c)*.72);line-height:1}
+.dg{display:grid;place-items:center;border-radius:6px;position:relative}
+.hl{background:var(--hl)}
+.dv{color:var(--blue)}
+.q{color:var(--red)}
+.mn{color:var(--soft)}
+.ghost{color:var(--soft);opacity:.75;animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.ring::after{content:"";position:absolute;inset:2px;border:2.5px solid var(--red);border-radius:50%}
+.dn::after{content:"";position:absolute;bottom:2px;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.nx::before{content:"↓";position:absolute;top:100%;font-size:.7em;color:var(--red)}
+.ln{align-self:end;border-bottom:3px solid var(--ink);margin-bottom:-1px}
+.bus{border-top:3px solid var(--ink);border-left:3px solid var(--ink);border-top-left-radius:14px;margin-left:calc(var(--sg)*.35)}
+.casa{border-left:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.cap{font-size:14px;color:var(--soft);text-align:center;margin:10px 0 0}
+</style>
+<main class="main">
+  <section>
+    <div class="book" id="book"><div class="sheet" id="sheet" aria-live="polite"></div></div>
+    <p class="cap" data-t="cap">Yellow = the number you are working on. Red dots = digits already brought down.</p>
+  </section>
+
+<style>
+.coach{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{padding:4px 12px;border-radius:999px;border:2px solid var(--line);font-size:14px;color:var(--soft);font-weight:700}
+.chips span.on{background:var(--red);border-color:var(--red);color:#fff}
+.qq{font-size:clamp(22px,3vw,28px);line-height:1.2;font-weight:700;margin:0;text-wrap:balance}
+.sub{margin:-6px 0 0;color:var(--soft)}
+.entry{font-family:Kalam,cursive;font-weight:700;font-size:40px;min-height:64px;border:3px dashed var(--line);border-radius:14px;display:grid;place-items:center;letter-spacing:.05em}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad button{min-height:56px;font-size:24px;font-weight:700}
+.pad .okb{background:var(--blue);border-color:var(--blue);color:#fff}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.yn button{min-height:64px;font-size:22px;font-weight:700}
+.fb{margin:0;font-weight:700;min-height:1.5em}
+.fb.good{color:var(--ok)}.fb.bad{color:var(--red)}
+.hint{background:var(--hl);color:light-dark(#23262d,#f4f1d8);border-radius:12px;padding:10px 14px}
+.hint p{margin:0}
+.tt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 12px;margin-top:6px;font-family:Kalam,cursive;font-size:18px}
+.tt .over{opacity:.4;text-decoration:line-through}
+.tt .fit{font-weight:700}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.row2 button{flex:1}
+.done{text-align:center}
+.done .big{font-family:Kalam,cursive;font-weight:700;font-size:clamp(30px,5vw,44px);line-height:1.1;margin:6px 0}
+.done .chk{color:var(--soft);font-family:Kalam,cursive;font-size:20px}
+.newb{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;min-height:56px;font-size:20px;width:100%}
+</style>
+  <section class="coach" id="coach"></section>
+</main>
+
+<script>
+{
+const T={
+en:{title:"Long division, step by step",stars:"Stars",bus:"Bus stop",casa:"Casita",l1:"Easy",l2:"Medium",l3:"Big",l4:"÷ two digits",own:"Homework:",go:"Go",
+cap:"Yellow = the number you are working on. Red dots = digits already brought down.",
+steps:["Divide","Multiply","Subtract","Bring down"],
+chunk:(d,v)=>`Does ${d} fit into ${v}?`,chunkSub:"Look at the yellow number. If it's too small, we take one more digit.",
+yes:"Yes",no:"No",
+divide:(d,c)=>`How many times does ${d} fit into ${c}?`,divideSub:"Write that number on top. It can be 0!",
+multiply:(q,d)=>`Multiply: ${q} × ${d} = ?`,multiplySub:"We write it under the yellow number.",
+subtract:(c,p)=>`Subtract: ${c} − ${p} = ?`,subtractSub:"What is left over?",
+bring:"Bring down the next digit. Which one is it?",bringSub:"Take the next digit from the top number that hasn't come down yet.",
+good:["Yes!","Great!","Correct!","Nice work!","Brilliant!"],
+cNo:(d,v)=>`Right — ${d} doesn't fit into ${v}, so we take one more digit.`,
+cYes:(d,v)=>`Yes! ${d} fits into ${v}. We start here.`,
+cWrongYes:(d,v)=>`Look again: ${d} is bigger than ${v}, so it can't fit.`,
+cWrongNo:(d,v)=>`It does fit! ${d} is not bigger than ${v}.`,
+tooBig:(a,d,p,c)=>`Too big: ${a} × ${d} = ${p}, and that's more than ${c}.`,
+tooSmall:(a,d,l)=>`Close! After ${a} × ${d} there's still ${l} left — enough for another ${d}.`,
+wrong:"Not quite — try again.",
+wrongBring:"Not that one. Which digit is next in line on top?",
+hint:"Show me a hint",moreHint:"More help",
+hChunk:(d,v)=>`If ${d} is the same as ${v} or smaller, it fits.`,
+hDiv1:(d,c)=>`Count by ${d}s: ${d}, ${d*2}, ${d*3}… Stop before you go past ${c}.`,
+hDiv2:"Crossed out = too big. The last one that fits is your answer.",
+hMul1:(q,d)=>`${q} × ${d} means ${q} groups of ${d}.`,
+hSub1:(c,p)=>`Count up from ${p} to ${c}. How many steps is that?`,
+hSub2:(c,p)=>`${p} + ? = ${c}`,
+hBring:"Look for the red arrow in the top number.",
+doneT:"You did it!",rem:"remainder",check:"Check",next:"New division",
+tiny:(n,d)=>`${d} doesn't fit into ${n} even once, so the answer is 0 remainder ${n}. Try a bigger number!`,
+bad:"Type a number to divide and a number from 1 to 99."},
+es:{title:"Divisiones largas, paso a paso",stars:"Estrellas",bus:"Bus stop",casa:"Casita",l1:"Fácil",l2:"Media",l3:"Grande",l4:"÷ dos cifras",own:"Deberes:",go:"Vamos",
+cap:"Amarillo = el número con el que trabajas. Puntos rojos = cifras que ya has bajado.",
+steps:["Divide","Multiplica","Resta","Baja"],
+chunk:(d,v)=>`¿Cabe el ${d} en el ${v}?`,chunkSub:"Mira el número amarillo. Si es pequeño, cogemos una cifra más.",
+yes:"Sí",no:"No",
+divide:(d,c)=>`¿Cuántas veces cabe el ${d} en el ${c}?`,divideSub:"Ese número va al cociente. ¡Puede ser 0!",
+multiply:(q,d)=>`Multiplica: ${q} × ${d} = ?`,multiplySub:"Lo escribimos debajo del número amarillo.",
+subtract:(c,p)=>`Resta: ${c} − ${p} = ?`,subtractSub:"¿Cuánto sobra?",
+bring:"Baja la siguiente cifra. ¿Cuál es?",bringSub:"Es la siguiente cifra del dividendo que todavía no has bajado.",
+good:["¡Sí!","¡Genial!","¡Correcto!","¡Muy bien!","¡Bravo!"],
+cNo:(d,v)=>`Eso es: el ${d} no cabe en el ${v}, así que cogemos una cifra más.`,
+cYes:(d,v)=>`¡Sí! El ${d} cabe en el ${v}. Empezamos aquí.`,
+cWrongYes:(d,v)=>`Mira otra vez: ${d} es más grande que ${v}, así que no cabe.`,
+cWrongNo:(d,v)=>`¡Sí que cabe! ${d} no es más grande que ${v}.`,
+tooBig:(a,d,p,c)=>`Te has pasado: ${a} × ${d} = ${p}, y eso es más que ${c}.`,
+tooSmall:(a,d,l)=>`¡Casi! Después de ${a} × ${d} todavía sobran ${l}: cabe otro ${d}.`,
+wrong:"Casi — inténtalo otra vez.",
+wrongBring:"Esa no. ¿Qué cifra viene ahora en el dividendo?",
+hint:"Dame una pista",moreHint:"Más ayuda",
+hChunk:(d,v)=>`Si ${d} es igual o más pequeño que ${v}, cabe.`,
+hDiv1:(d,c)=>`Cuenta de ${d} en ${d}: ${d}, ${d*2}, ${d*3}… Para antes de pasarte de ${c}.`,
+hDiv2:"Tachado = te pasas. El último que cabe es la respuesta.",
+hMul1:(q,d)=>`${q} × ${d} son ${q} grupos de ${d}.`,
+hSub1:(c,p)=>`Cuenta desde ${p} hasta ${c}. ¿Cuántos pasos son?`,
+hSub2:(c,p)=>`${p} + ? = ${c}`,
+hBring:"Busca la flecha roja en el dividendo.",
+doneT:"¡Lo has conseguido!",rem:"resto",check:"Prueba",next:"Otra división",
+tiny:(n,d)=>`El ${d} no cabe ni una vez en el ${n}: el cociente es 0 y el resto ${n}. ¡Prueba con un número más grande!`,
+bad:"Escribe un dividendo y un divisor del 1 al 99."}};
+
+let lang="en",lay="bus",level=1,stars=0,P=null;
+try{stars=+localStorage.getItem("ld-stars")||0;lang=localStorage.getItem("ld-lang")||"en";lay=localStorage.getItem("ld-lay")||(lang==="es"?"casa":"bus")}catch(e){}
+const save=()=>{try{localStorage.setItem("ld-stars",stars);localStorage.setItem("ld-lang",lang);localStorage.setItem("ld-lay",lay)}catch(e){}};
+const $=id=>document.getElementById(id);
+const t=()=>T[lang];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+function gen(lv){
+  let n,d;
+  if(lv===1){d=rnd(2,5);const q=rnd(Math.ceil(100/d),Math.floor(999/d));n=q*d}
+  else if(lv===2){d=rnd(2,9);n=rnd(0,1)?rnd(100,999):rnd(1000,9999)}
+  else if(lv===3){d=rnd(6,9);n=rnd(0,1)?rnd(1000,9999):rnd(10000,99999)}
+  else{d=rnd(11,19);n=rnd(Math.max(100,d*10),9999)}
+  start(n,d);
+}
+function start(n,d){
+  P={n:String(n),d,L:String(n).length,rows:[],q:{},qo:[],phase:+n<d?"tiny":"chunk",chunkEnd:0,pos:0,cur:0,curText:"",lastRem:-1,wrong:0,hint:0,entry:"",fb:null,fbc:""};
+  render();
+}
+
+function setFb(msg,good){P.fb=msg;P.fbc=good?"good":"bad"}
+function correct(extra){P.wrong=0;P.hint=0;P.entry="";setFb(extra||pick(t().good),true)}
+function miss(msg){P.wrong++;if(P.wrong>=2)P.hint=Math.max(P.hint,Math.min(2,P.wrong-1));P.entry="";setFb(msg,false)}
+
+function yn(yes){
+  const v=+P.n.slice(0,P.chunkEnd+1),fits=v>=P.d;
+  if(yes===fits){
+    if(fits){P.cur=v;P.curText=String(v);P.pos=P.chunkEnd;P.phase="divide";correct(t().cYes(P.d,v))}
+    else{P.chunkEnd++;correct(t().cNo(P.d,v))}
+  }else miss(yes?t().cWrongYes(P.d,v):t().cWrongNo(P.d,v));
+  render();
+}
+function submit(){
+  if(P.entry==="")return;
+  const a=+P.entry,d=P.d,c=P.cur;
+  if(P.phase==="divide"){
+    const q=Math.floor(c/d);
+    if(a===q){P.q[P.pos]=a;P.qo.push(a);P.phase="multiply";correct()}
+    else if(a*d>c)miss(t().tooBig(a,d,a*d,c));
+    else miss(t().tooSmall(a,d,c-a*d));
+  }else if(P.phase==="multiply"){
+    const p=P.q[P.pos]*d;
+    if(a===p){P.rows.push({t:String(p),end:P.pos,kind:"prod",w:Math.max(P.curText.length,String(p).length)});P.prod=p;P.phase="subtract";correct()}
+    else miss(t().wrong);
+  }else if(P.phase==="subtract"){
+    const r=c-P.prod;
+    if(a===r){P.rows.push({t:String(r),end:P.pos,kind:"rem"});P.lastRem=P.rows.length-1;P.rem=r;
+      if(P.pos<P.L-1){P.phase="bring";correct()}
+      else{P.phase="done";stars++;save();correct(t().doneT)}}
+    else miss(t().wrong);
+  }else if(P.phase==="bring"){
+    const g=P.n[P.pos+1];
+    if(P.entry===g){const rw=P.rows[P.lastRem];rw.t+=g;rw.end=P.pos+1;P.pos++;P.cur=+rw.t;P.curText=rw.t;P.phase="divide";correct()}
+    else miss(t().wrongBring);
+  }
+  render();
+}
+
+function renderSheet(){
+  const S=P,ds=String(S.d),D=ds.length,L=S.L,es=lay==="casa";
+  const qlen=String(Math.floor(+S.n/S.d)).length,K=Math.max(D,qlen);
+  const cx=es?c=>c+2:c=>D+2+c;
+  const R0=es?1:2,W0=es?2:3;
+  const sh=$("sheet");
+  sh.style.gridTemplateColumns=es?`var(--sg) repeat(${L},var(--c)) var(--gp) repeat(${K},var(--c))`:`repeat(${D},var(--c)) var(--sg) repeat(${L},var(--c))`;
+  const it=[];
+  const add=(r,col,txt,cls)=>it.push(`<div class="dg ${cls||""}" style="grid-row:${r};grid-column:${col}">${txt}</div>`);
+  const ph=S.phase,working=["divide","multiply","subtract"].includes(ph);
+  const firstHl=ph==="chunk"?S.chunkEnd:(S.lastRem<0&&working?S.pos:-1);
+  let firstStart=S.qo.length?+Object.keys(S.q)[0]:-1;
+  for(let i=0;i<L;i++){
+    let c="";
+    if(i<=firstHl)c+=" hl";
+    if(firstStart>=0&&i>firstStart&&i<=S.pos&&S.lastRem>=0)c+=" dn";
+    if(ph==="bring"&&S.hint>0&&i===S.pos+1)c+=" nx";
+    add(R0,cx(i),S.n[i],c);
+  }
+  const ring=ph==="multiply";
+  if(es){
+    [...ds].forEach((ch,j)=>add(1,L+3+j,ch,"dv"+(ring?" ring":"")));
+    it.push(`<div class="casa" style="grid-row:1;grid-column:${L+3}/${L+3+K}"></div>`);
+    S.qo.forEach((v,k)=>add(2,L+3+k,v,"q"+(ring&&k===S.qo.length-1?" ring":"")));
+    if(ph==="divide")add(2,L+3+S.qo.length,S.entry||"?","q ghost");
+  }else{
+    [...ds].forEach((ch,j)=>add(R0,j+1,ch,"dv"+(ring?" ring":"")));
+    it.push(`<div class="bus" style="grid-row:${R0};grid-column:${D+1}/${D+2+L}"></div>`);
+    for(const col in S.q)add(1,cx(+col),S.q[col],"q"+(ring&&+col===S.pos?" ring":""));
+    if(ph==="divide")add(1,cx(S.pos),S.entry||"?","q ghost");
+  }
+  S.rows.forEach((rw,k)=>{
+    const r=W0+k,st=rw.end-rw.t.length+1;
+    const isCur=(working&&k===S.lastRem)||(ph==="subtract"&&k===S.rows.length-1);
+    [...rw.t].forEach((ch,j)=>add(r,cx(st+j),ch,isCur?"hl":""));
+    if(rw.kind==="prod"){add(r,cx(st-1),"−","mn");it.push(`<div class="ln" style="grid-row:${r};grid-column:${cx(rw.end-rw.w+1)}/${cx(rw.end)+1}"></div>`)}
+  });
+  const ghostRow=(txt,r,end,minus)=>{const st=end-txt.length+1;[...txt].forEach((ch,j)=>add(r,cx(st+j),ch,"ghost"));if(minus)add(r,cx(st-1),"−","mn")};
+  if(ph==="multiply")ghostRow(S.entry||"?",W0+S.rows.length,S.pos,true);
+  if(ph==="subtract")ghostRow(S.entry||"?",W0+S.rows.length,S.pos,false);
+  if(ph==="bring")add(W0+S.lastRem,cx(S.rows[S.lastRem].end+1),S.entry||"?","ghost");
+  sh.innerHTML=it.join("");
+}
+
+function table(d,c,mark){
+  let h='<div class="tt">';
+  for(let i=1;i<=9;i++){const p=i*d;h+=`<span class="${mark?(p<=c?"fit":"over"):""}">${i} × ${d} = ${p}</span>`}
+  return h+"</div>";
+}
+function hintHtml(){
+  const S=P,L=t(),d=S.d,c=S.cur;
+  if(!S.hint)return"";
+  let h="";
+  if(S.phase==="chunk")h=`<p>${L.hChunk(d,+S.n.slice(0,S.chunkEnd+1))}</p>`;
+  else if(S.phase==="divide")h=`<p>${L.hDiv1(d,c)}</p>`+(S.hint>1?`<p>${L.hDiv2}</p>`+table(d,c,true):"");
+  else if(S.phase==="multiply")h=`<p>${L.hMul1(S.q[S.pos],d)}</p>`+(S.hint>1?table(d,0,false):"");
+  else if(S.phase==="subtract")h=`<p>${L.hSub1(c,S.prod)}</p>`+(S.hint>1?`<p style="font-size:22px;font-weight:700">${L.hSub2(c,S.prod)}</p>`:"");
+  else if(S.phase==="bring")h=`<p>${L.hBring}</p>`;
+  return `<div class="hint">${h}</div>`;
+}
+
+function renderCoach(){
+  const S=P,L=t(),el=$("coach");
+  if(S.phase==="tiny"){el.innerHTML=`<p class="qq">${L.tiny(S.n,S.d)}</p><button class="newb" id="newB">${L.next}</button>`;return}
+  if(S.phase==="done"){
+    const q=Math.floor(+S.n/S.d),r=+S.n%S.d;
+    el.innerHTML=`<div class="done"><p class="fb good" style="font-size:24px">★ ${L.doneT}</p>
+      <p class="big">${S.n} ÷ ${S.d} = ${q}${r?` <span style="color:var(--red)">${L.rem} ${r}</span>`:""}</p>
+      <p class="chk">${L.check}: ${q} × ${S.d}${r?` + ${r}`:""} = ${S.n} ✓</p></div>
+      <button class="newb" id="newB">${L.next}</button>`;
+    return;
+  }
+  const idx={chunk:0,divide:0,multiply:1,subtract:2,bring:3}[S.phase];
+  const chips=L.steps.map((s,i)=>`<span class="${i===idx?"on":""}">${i+1}. ${s}</span>`).join("");
+  let q,sub;
+  if(S.phase==="chunk"){q=L.chunk(S.d,+S.n.slice(0,S.chunkEnd+1));sub=L.chunkSub}
+  else if(S.phase==="divide"){q=L.divide(S.d,S.cur);sub=L.divideSub}
+  else if(S.phase==="multiply"){q=L.multiply(S.q[S.pos],S.d);sub=L.multiplySub}
+  else if(S.phase==="subtract"){q=L.subtract(S.cur,S.prod);sub=L.subtractSub}
+  else{q=L.bring;sub=L.bringSub}
+  const input=S.phase==="chunk"
+    ?`<div class="yn"><button data-yn="1">${L.yes}</button><button data-yn="0">${L.no}</button></div>`
+    :`<div class="entry" aria-live="polite">${S.entry||"&nbsp;"}</div>
+      <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join("")}
+      <button data-k="del" aria-label="Delete">⌫</button><button data-k="0">0</button><button data-k="ok" class="okb">OK</button></div>`;
+  el.innerHTML=`<div class="chips">${chips}</div><p class="qq">${q}</p><p class="sub">${sub}</p>
+    <p class="fb ${S.fbc}">${S.fb||""}</p>${input}${hintHtml()}
+    <div class="row2"><button id="hintB">${S.hint?L.moreHint:L.hint}</button><button id="skipB">${L.next}</button></div>`;
+}
+
+function renderTop(){
+  const L=t();
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-t]").forEach(e=>{const v=L[e.dataset.t];if(typeof v==="string")e.textContent=v});
+  $("stars").textContent=stars;
+  $("lEn").setAttribute("aria-pressed",lang==="en");$("lEs").setAttribute("aria-pressed",lang==="es");
+  $("yBus").setAttribute("aria-pressed",lay==="bus");$("yCasa").setAttribute("aria-pressed",lay==="casa");
+  document.querySelectorAll("[data-lv]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.lv===level));
+}
+function render(){renderTop();renderSheet();renderCoach()}
+
+function key(k){
+  if(!P||["tiny","done","chunk"].includes(P.phase))return;
+  if(k==="del")P.entry=P.entry.slice(0,-1);
+  else if(k==="ok")return submit();
+  else if(P.entry.length<6)P.entry=(P.entry==="0"?"":P.entry)+k;
+  render();
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.k)key(b.dataset.k);
+  else if(b.dataset.yn)yn(b.dataset.yn==="1");
+  else if(b.dataset.lv){level=+b.dataset.lv;gen(level)}
+  else if(b.id==="hintB"){P.hint=Math.min(2,P.hint+1);render()}
+  else if(b.id==="newB"||b.id==="skipB")gen(level);
+  else if(b.id==="lEn"){lang="en";lay="bus";save();render()}
+  else if(b.id==="lEs"){lang="es";lay="casa";save();render()}
+  else if(b.id==="yBus"){lay="bus";save();render()}
+  else if(b.id==="yCasa"){lay="casa";save();render()}
+});
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT")return;
+  if(/^[0-9]$/.test(e.key))key(e.key);
+  else if(e.key==="Backspace")key("del");
+  else if(e.key==="Enter")key("ok");
+  else if(P&&P.phase==="chunk"&&/^[ynsYNS]$/.test(e.key))yn(e.key.toLowerCase()!=="n");
+});
+$("own").addEventListener("submit",e=>{
+  e.preventDefault();
+  const n=$("oN").value.trim(),d=$("oD").value.trim();
+  if(!/^\d{1,7}$/.test(n)||!/^\d{1,2}$/.test(d)||+d<1){alertBox();return}
+  level=0;start(+n,+d);
+});
+function alertBox(){if(P){P.fb=t().bad;P.fbc="bad";renderCoach()}}
+
+gen(1);
+}
+</script>
+</body>
+</html>

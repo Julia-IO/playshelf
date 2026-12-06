@@ -31,3 +31,7 @@
 # Save-to-device guide
 - [x] Add a quiet homepage link and on-demand Safari/Chrome instructions for phones and computers.
 - [x] Verify the guide opens, switches browser instructions, closes, and fits phone and computer screens.
+
+# Long Division Coach
+- [x] Add the uploaded game under Maths for ages 8+ with a custom cover.
+- [x] Enable ratings and test a saved vote and gameplay on phone and desktop.

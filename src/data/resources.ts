@@ -2,6 +2,7 @@ import catTagThumbnail from "@/assets/cat-tag-vs-robot-cats.jpg.asset.json";
 import beatLabThumbnail from "@/assets/beat-lab-preview.png.asset.json";
 import rutaThumbnail from "@/assets/la-ruta-del-tesoro.png.asset.json";
 import operationsThumbnail from "@/assets/order-of-operations-cover.png.asset.json";
+import divisionThumbnail from "@/assets/long-division-coach-cover.jpg.asset.json";
 
 export type Subject = { id: string; name: string; emoji: string };
 export type Resource = {
@@ -32,6 +33,19 @@ export const subjects: Subject[] = [
 
 // To add a game: drop the .html file in public/games/ and add an entry here.
 export const resources: Resource[] = [
+  {
+    slug: "long-division-coach",
+    name: "Long Division Coach",
+    file: "/games/long-division-coach.html",
+    thumb: divisionThumbnail.url,
+    subjects: ["maths"],
+    ages: "8+",
+    dateAdded: "Dec 6, 2026",
+    tags: ["Long division", "Remainders", "Step-by-step hints", "English & Spanish"],
+    description:
+      "Practise long division one step at a time on a squared notebook. Divide, multiply, subtract and bring down digits with helpful hints, four difficulty levels and stars for completed problems. Try your own homework numbers and switch between English and Spanish division layouts.",
+    color: "dot-yellow",
+  },
   {
     slug: "la-ruta-del-tesoro",
     name: "The Treasure Route",

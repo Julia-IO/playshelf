@@ -2,7 +2,7 @@ import catTagThumbnail from "@/assets/cat-tag-vs-robot-cats.jpg.asset.json";
 import beatLabThumbnail from "@/assets/beat-lab-preview.png.asset.json";
 import rutaThumbnail from "@/assets/la-ruta-del-tesoro.png.asset.json";
 import operationsThumbnail from "@/assets/order-of-operations-cover.png.asset.json";
-import divisionThumbnail from "@/assets/long-division-coach-cover.jpg.asset.json";
+import divisionThumbnail from "@/assets/long-division-coach-cover.png.asset.json";
 
 export type Subject = { id: string; name: string; emoji: string };
 export type Resource = {

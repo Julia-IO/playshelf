@@ -6,23 +6,25 @@ import { displayedRating, starFill } from "@/lib/rating-display";
 
 const voter = "de588580-bc67-4fa9-96bc-a7a082d19892";
 describe("Game star ratings", () => {
-  it("allows Long Division Coach in the database voting rule alongside every current game", () => {
-    const sql = readFileSync("drizzle/migrations/0006_allow_long_division_coach_ratings.sql", "utf8");
+  it("allows Times Tables in the database voting rule alongside every current game", () => {
+    const sql = readFileSync("drizzle/migrations/0007_allow_times_tables_ratings.sql", "utf8");
     const allowed = sql.match(/p_slug NOT IN \(([^)]+)\)/)?.[1]?.match(/'([^']+)'/g)?.map((slug) => slug.slice(1, -1)) ?? [];
     expect(allowed).toContain("mission-order-of-operations");
     expect(allowed).toContain("little-town");
     expect(allowed).toContain("splat-art-studio");
     expect(allowed).toContain("long-division-coach");
+    expect(allowed).toContain("times-tables");
     expect(resources.every((game) => allowed.includes(game.slug))).toBe(true);
     expect(allowed).not.toContain("missing");
   });
-  it("allows saved Long Division Coach ratings in the table constraint alongside every current game", () => {
-    const sql = readFileSync("drizzle/migrations/0006_allow_long_division_coach_ratings.sql", "utf8");
+  it("allows saved Times Tables ratings in the table constraint alongside every current game", () => {
+    const sql = readFileSync("drizzle/migrations/0007_allow_times_tables_ratings.sql", "utf8");
     const allowed = sql.match(/CHECK \(game_slug IN \(([^)]+)\)/)?.[1]?.match(/'([^']+)'/g)?.map((slug) => slug.slice(1, -1)) ?? [];
     expect(allowed).toContain("mission-order-of-operations");
     expect(allowed).toContain("little-town");
     expect(allowed).toContain("splat-art-studio");
     expect(allowed).toContain("long-division-coach");
+    expect(allowed).toContain("times-tables");
     expect(resources.every((game) => allowed.includes(game.slug))).toBe(true);
     expect(allowed).not.toContain("missing");
   });

@@ -3,6 +3,7 @@ import beatLabThumbnail from "@/assets/beat-lab-preview.png.asset.json";
 import rutaThumbnail from "@/assets/la-ruta-del-tesoro.png.asset.json";
 import operationsThumbnail from "@/assets/order-of-operations-cover.png.asset.json";
 import divisionThumbnail from "@/assets/long-division-coach-cover.png.asset.json";
+import timesTablesThumbnail from "@/assets/times-tables-cover.jpg.asset.json";
 
 export type Subject = { id: string; name: string; emoji: string };
 export type Resource = {
@@ -33,6 +34,19 @@ export const subjects: Subject[] = [
 
 // To add a game: drop the .html file in public/games/ and add an entry here.
 export const resources: Resource[] = [
+  {
+    slug: "times-tables",
+    name: "Times Tables",
+    file: "/games/times-tables.html",
+    thumb: timesTablesThumbnail.url,
+    subjects: ["maths"],
+    ages: "6+",
+    dateAdded: "Dec 8, 2026",
+    tags: ["Times tables", "Multiplication", "Division", "Counting", "Progress"],
+    description:
+      "Practise multiplication and division with the 1–10 times tables. Choose a quick 20-question round or count and share friendly puppies to see how the numbers work. Track your progress and revisit tricky facts with helpful coaching tips.",
+    color: "dot-blue",
+  },
   {
     slug: "long-division-coach",
     name: "Long Division Coach",

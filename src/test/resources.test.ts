@@ -2,6 +2,16 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resources, resourcesFor, subjects } from "@/data/resources";
 
+describe("Times Tables", () => {
+  it("belongs to Maths", () => {
+    expect(resourcesFor("maths").map((game) => game.slug)).toContain("times-tables");
+    expect(resources.find((game) => game.slug === "times-tables")?.subjects).toEqual(["maths"]);
+  });
+  it("has the requested 6+ age label", () => {
+    expect(resources.find((game) => game.slug === "times-tables")?.ages).toBe("6+");
+  });
+});
+
 describe("Long Division Coach", () => {
   it("belongs to Maths", () => {
     expect(resourcesFor("maths").map((game) => game.slug)).toContain("long-division-coach");

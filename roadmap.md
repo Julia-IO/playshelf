@@ -35,3 +35,7 @@
 # Long Division Coach
 - [x] Add the uploaded game under Maths for ages 8+ with a custom cover.
 - [x] Enable ratings and test a saved vote and gameplay on phone and desktop.
+
+# Times Tables
+- [x] Add the uploaded game under Maths for ages 6+ with a cover.
+- [x] Enable star ratings and verify gameplay and voting on phone and desktop.

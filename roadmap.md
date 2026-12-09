@@ -39,3 +39,7 @@
 # Times Tables
 - [x] Add the uploaded game under Maths for ages 6+ with a cover.
 - [x] Enable star ratings and verify gameplay and voting on phone and desktop.
+
+# Long Multiplication Coach
+- [x] Add the uploaded game under Maths for ages 8+ with a matching cover.
+- [x] Enable ratings and verify gameplay and voting on phone and desktop.

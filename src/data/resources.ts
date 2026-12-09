@@ -4,6 +4,7 @@ import rutaThumbnail from "@/assets/la-ruta-del-tesoro.png.asset.json";
 import operationsThumbnail from "@/assets/order-of-operations-cover.png.asset.json";
 import divisionThumbnail from "@/assets/long-division-coach-cover.png.asset.json";
 import timesTablesThumbnail from "@/assets/times-tables-cover.jpg.asset.json";
+import multiplicationThumbnail from "@/assets/long-multiplication-coach-cover.jpg.asset.json";
 
 export type Subject = { id: string; name: string; emoji: string };
 export type Resource = {
@@ -34,6 +35,19 @@ export const subjects: Subject[] = [
 
 // To add a game: drop the .html file in public/games/ and add an entry here.
 export const resources: Resource[] = [
+  {
+    slug: "long-multiplication-coach",
+    name: "Long Multiplication Coach",
+    file: "/games/long-multiplication-coach.html",
+    thumb: multiplicationThumbnail.url,
+    subjects: ["maths"],
+    ages: "8+",
+    dateAdded: "Dec 9, 2026",
+    tags: ["Long multiplication", "Times tables", "Carrying", "Step-by-step hints", "Progress"],
+    description:
+      "Practise long multiplication one digit at a time on a squared notebook with a friendly coach. Explore four levels, learn carrying and placeholder zeros, and add the rows with helpful hints. Earn stars, track tricky times-table facts and get practice tailored to the skills you need.",
+    color: "dot-blue",
+  },
   {
     slug: "times-tables",
     name: "Times Tables",

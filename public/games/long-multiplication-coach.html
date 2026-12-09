@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long Multiplication Coach</title>
+<meta name="claude:search" content="A friendly coach that guides a child through long multiplication one digit at a time on a squared exercise-book page. The child types each digit on a big number pad, asks for hints that get stronger step by step, and never gets the answer handed over. A progress panel tracks skills like times tables, carrying, and the placeholder zero, lists tricky facts, and plans targeted practice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, patient primary-school coach; calm, never shouty.
+   IDEA: a squared maths exercise book, with a highlighter marking where to write next.
+   PICTURE: the working sum itself, large, with circled digits and a yellow box.
+   COLOUR and TYPE: white paper, blue pen, red carries, yellow highlighter; Patrick Hand digits, Lexend text.
+   LAYOUT: book left, coach + number pad right; progress band below; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#e8eff8,#0e131b);--paper:light-dark(#ffffff,#18202d);--grid:light-dark(#d5e3f4,#2a3950);--ink:light-dark(#1a2333,#e9eef6);--soft:light-dark(#5a6a80,#9eabbf);--pen:light-dark(#1d4ed8,#8db4ff);--red:light-dark(#d92d3a,#ff7c86);--hl:light-dark(#ffe24a,#6b5a10);--card:light-dark(#f4f8fd,#1f2938);--ok:light-dark(#1d4ed8,#8db4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,14px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{line-height:1.08;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;padding-bottom:0}
+.top h1{font-size:clamp(28px,4.4vw,44px);font-weight:700}
+.top p{margin:4px 0 0;color:var(--soft)}
+.lv{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lv button{background:var(--paper);padding:0 14px;font-size:14px;border:2px solid var(--grid)}
+.lv button[aria-pressed=true]{border-color:var(--pen);color:var(--pen);font-weight:600}
+.tot{font:600 15px Lexend;color:var(--soft);display:flex;gap:6px;align-items:center}
+.tot b{color:#e0a300;font-size:20px}
+.focus{display:none;gap:8px;align-items:center;background:var(--hl);color:light-dark(#3b3200,#fff6c8);border-radius:999px;padding:4px 6px 4px 14px;font-size:14px;font-weight:600}
+.focus.show{display:inline-flex}.focus button{min-height:32px;width:32px;border-radius:50%;background:rgba(0,0,0,.08)}
+</style>
+<header class="band top wrap">
+  <div>
+    <h1>Long multiplication coach</h1>
+    <p>One digit at a time. Ask for a hint whenever you need one.</p>
+  </div>
+  <div class="lv" id="levels" aria-label="Level"></div>
+  <div class="lv">
+    <span class="focus" id="focus"><span id="focusTxt"></span><button id="focusX" aria-label="Stop focused practice">✕</button></span>
+    <span class="tot">Stars <b id="totStars">0</b></span>
+  </div>
+</header>
+
+<style>
+.work{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px);align-items:start}
+.book{background:var(--paper);border-radius:6px 22px 22px 6px;box-shadow:0 1px 0 var(--grid),0 18px 40px -24px rgba(20,40,80,.45);padding:clamp(18px,3vw,36px) clamp(16px,3vw,36px) clamp(22px,3vw,40px) clamp(40px,6vw,72px);position:relative;min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.book::before{content:"";position:absolute;top:0;bottom:0;left:clamp(26px,4vw,48px);border-left:2px solid var(--red);opacity:.55}
+.book::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;opacity:.35}
+.sum{font:600 clamp(22px,3vw,28px) "Patrick Hand",cursive;color:var(--soft);position:relative;z-index:1}
+.grid{--cw:clamp(40px,9.5vw,60px);display:grid;grid-template-columns:repeat(var(--w),var(--cw));position:relative;z-index:1}
+.cell{display:grid;place-items:center;font-family:"Patrick Hand",cursive;color:var(--pen);position:relative}
+.cell.b{height:var(--cw);font-size:calc(var(--cw)*.68);border:1px solid var(--grid);margin:-.5px}
+.cell.s{height:26px;font-size:20px;color:var(--red);align-items:end}
+.cell.g{color:var(--ink)}
+.cell.op{color:var(--ink);border-color:transparent}
+.cell.ln{border-bottom:3px solid var(--ink)}
+.cell.on{background:var(--hl);border-radius:8px;box-shadow:0 0 0 3px var(--pen) inset}
+.cell.s.on{border-radius:6px}
+.cell.src::after{content:"";position:absolute;inset:4px;border:2.5px dashed var(--pen);border-radius:50%}
+.cell.s.src::after{inset:-1px 6px}
+.cell.old{text-decoration:line-through;opacity:.4}
+.cell.rev{color:var(--soft)}
+.cell.nw{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(1.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft);position:relative;z-index:1}
+.key i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.k1{background:var(--hl);box-shadow:0 0 0 2px var(--pen) inset}.k2{border:2px dashed var(--pen);border-radius:50%!important}.k3{background:var(--red);border-radius:50%!important;width:9px!important;height:9px!important}
+</style>
+<main class="band wrap" style="padding-top:20px">
+ <div class="work">
+  <section class="book" aria-label="Exercise book">
+    <div class="sum" id="sum"></div>
+    <div class="grid" id="grid" role="img" aria-label="The multiplication, written out in columns"></div>
+    <div class="key"><span><i class="k1"></i>write here</span><span><i class="k2"></i>use these digits</span><span><i class="k3"></i>carried numbers</span></div>
+  </section>
+
+<style>
+.coach{display:flex;flex-direction:column;gap:14px}
+.talk{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
+.bub{background:var(--paper);border-radius:4px 20px 20px 20px;padding:14px 16px;box-shadow:0 10px 30px -22px rgba(20,40,80,.5);min-height:120px}
+.bub.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#fb{font-weight:700;margin:0 0 4px}#fb.bad{color:var(--red)}#fb.good{color:var(--ok)}
+#ask{margin:0;font-size:17px}
+#hints{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+#hints li{background:var(--card);border-left:4px solid #e0a300;border-radius:8px;padding:8px 10px;font-size:15px}
+#hints li b{color:#b98600;font-size:12px;display:block}
+.pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pad button{background:var(--paper);font:600 28px "Patrick Hand",cursive;min-height:58px;box-shadow:0 3px 0 var(--grid)}
+.pad button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--grid)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts button{font-weight:600;padding:0 12px}
+#hintBtn{background:#ffd84a;color:#3b3200}
+#newBtn{background:var(--card)}
+.big{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.big button{padding:0 18px;font-weight:600;background:var(--pen);color:var(--paper)}
+.big button.alt{background:var(--card);color:var(--ink)}
+.stars{font-size:38px;letter-spacing:4px;color:#e0a300;line-height:1;margin:6px 0}
+.stars span{color:var(--grid)}
+</style>
+  <section class="coach" aria-label="Coach">
+    <div class="talk">
+      <svg viewBox="0 0 64 72" width="64" height="72" aria-hidden="true">
+        <ellipse cx="32" cy="68" rx="20" ry="3" fill="rgba(0,0,0,.12)"/>
+        <path d="M10 24 L14 8 L22 18 Z M54 24 L50 8 L42 18 Z" fill="#1d4ed8"/>
+        <ellipse cx="32" cy="40" rx="23" ry="27" fill="#1d4ed8"/>
+        <ellipse cx="32" cy="48" rx="14" ry="17" fill="#dbe7ff"/>
+        <path d="M24 46 q2 3 4 0 M30 52 q2 3 4 0 M36 46 q2 3 4 0" stroke="#9db6ea" stroke-width="1.6" fill="none"/>
+        <circle cx="22" cy="28" r="9" fill="#fff"/><circle cx="42" cy="28" r="9" fill="#fff"/>
+        <circle cx="23" cy="29" r="4" fill="#1a2333"/><circle cx="41" cy="29" r="4" fill="#1a2333"/>
+        <circle cx="24.5" cy="27.5" r="1.3" fill="#fff"/><circle cx="42.5" cy="27.5" r="1.3" fill="#fff"/>
+        <path d="M29 34 L32 40 L35 34 Z" fill="#f59e0b"/>
+        <rect x="47" y="40" width="5" height="22" rx="1.5" transform="rotate(25 49 51)" fill="#ffd84a"/>
+        <path d="M53.5 59.5 l-3 5 l-1-5.6 z" fill="#1a2333"/>
+      </svg>
+      <div class="bub" id="bub" aria-live="polite">
+        <p id="fb"></p><p id="ask"></p><ol id="hints"></ol><div id="extra"></div>
+      </div>
+    </div>
+    <div class="pad" id="pad"></div>
+    <div class="acts"><button id="hintBtn">Hint</button><button id="newBtn">New problem</button></div>
+  </section>
+ </div>
+</main>
+
+<style>
+.prog{background:var(--paper);margin-top:8px}
+.prog h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.prog .sub{color:var(--soft);margin:0 0 22px}
+.pg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.meter{display:grid;grid-template-columns:9.5em minmax(0,1fr) 7.5em;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--grid)}
+.meter span{font-weight:600}.meter b{font-size:14px;text-align:right;color:var(--soft);white-space:nowrap}
+.bar{height:14px;background:var(--card);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .5s}
+.low .bar i{background:var(--red)}.mid .bar i{background:#e0a300}.hi .bar i{background:var(--pen)}
+.low b{color:var(--red)!important}
+.plan{background:var(--card);border-radius:18px;padding:18px 20px}
+.plan h3{margin:0 0 6px;font-size:18px}.plan p{margin:0 0 12px}
+.plan button{background:var(--pen);color:var(--paper);padding:0 18px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.chip{font:600 22px "Patrick Hand",cursive;background:var(--paper);border:2px solid var(--red);color:var(--red);padding:2px 12px;border-radius:10px}
+.chip small{font:12px Lexend;color:var(--soft);margin-left:6px}
+.hist{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.hist li{background:var(--card);border-radius:10px;padding:4px 10px;font:20px "Patrick Hand",cursive}
+.hist li span{color:#e0a300;margin-left:6px;font-size:15px}
+h4{margin:18px 0 0;font-size:15px}
+.foot{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-top:26px;color:var(--soft);font-size:14px}
+#reset{background:transparent;border:2px solid var(--grid);padding:0 14px;font-size:14px}
+#reset.arm{border-color:var(--red);color:var(--red)}
+@media(max-width:820px){.work,.pg{grid-template-columns:minmax(0,1fr)}.book{min-height:0}}
+@media(max-width:600px){.meter{grid-template-columns:minmax(0,1fr) auto}.meter .bar{grid-column:1/-1;grid-row:2}.pad button{min-height:52px}}
+</style>
+<section class="band prog">
+ <div class="wrap">
+  <h2>How you're doing</h2>
+  <p class="sub">Every box you fill teaches the coach which skills are solid and which need practice.</p>
+  <div class="pg">
+    <div>
+      <div id="meters"></div>
+      <h4>Tricky times-table facts</h4>
+      <div class="chips" id="chips"></div>
+      <h4>Recent problems</h4>
+      <ul class="hist" id="hist"></ul>
+    </div>
+    <div class="plan" id="plan"></div>
+  </div>
+  <div class="foot"><span>Progress is saved in this browser on this device.</span><button id="reset">Reset progress</button></div>
+ </div>
+</section>
+
+<script>
+{
+const K='lmcoach-v1';
+const SK={facts:'Times tables',carry:'Carrying',place:'Ones and tens',zero:'Placeholder zero',adding:'Adding the rows'};
+const LV={1:'2-digit × 1',2:'3-digit × 1',3:'2-digit × 2',4:'3-digit × 2'};
+const $=id=>document.getElementById(id);
+const fresh=()=>{const sk={};for(const k in SK)sk[k]={n:0,clean:0};return{skills:sk,facts:{},hist:[],level:1,stars:0}};
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.skills)S=fresh();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const num=d=>+d.slice().reverse().join('');
+const fk=(x,y)=>Math.min(x,y)+'x'+Math.max(x,y);
+let P,ST,si,G,pts,W,focus=null,armed=0;
+
+function weak(k){const o=S.skills[k];return o.n>=3&&o.clean/o.n<.7}
+function tricky(){return Object.entries(S.facts).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1])}
+
+function gen(level,f){
+  if((f==='zero'||f==='adding')&&level<3)level=3;
+  const la=level==1||level==3?2:3,lb=level>=3?2:1,hard=f==='carry'||f==='adding'||f==='place';
+  const top=[],bot=[];
+  for(let i=0;i<la;i++)top.push(R(hard?5:1,9));
+  if(!hard&&top[la-1]<2)top[la-1]=R(2,9);
+  for(let j=0;j<lb;j++)bot.push(R(hard?6:2,9));
+  if(f==='facts'){const t=tricky();if(t.length){const[x,y]=pick(t.slice(0,3))[0].split('x').map(Number);bot[0]=Math.max(x,y,2);top[R(0,la-2)]=Math.min(x,y)||1;}}
+  return{top,bot,a:num(top),b:num(bot)};
+}
+
+function build(p){
+  const st=[],{top,bot}=p,la=top.length,lb=bot.length,rows={};
+  for(let j=0;j<lb;j++){
+    const row='p'+j;rows[row]=[];
+    for(let z=0;z<j;z++){st.push({t:'zero',row,col:z,v:0,sk:'zero',bj:bot[j],j});rows[row][z]=0}
+    let c=0;
+    for(let i=0;i<la;i++){
+      const pr=top[i]*bot[j],d=pr+c;
+      st.push({t:'mult',row,col:i+j,v:d%10,sk:'facts',ai:top[i],bj:bot[j],i,j,cin:c,p:pr,d});
+      rows[row][i+j]=d%10;c=Math.floor(d/10);
+      if(c){if(i<la-1)st.push({t:'carry',row:'c'+j,col:i+1,v:c,sk:'carry',d,src:row+':'+(i+j),j});
+        else{st.push({t:'lead',row,col:la+j,v:c,sk:'carry',d,j});rows[row][la+j]=c}}
+    }
+  }
+  if(lb>1){
+    const A=rows.p0,B=rows.p1,n=Math.max(A.length,B.length);let c=0;
+    for(let k=0;k<n;k++){
+      const x=A[k]??0,y=B[k]??0,s=x+y+c;
+      st.push({t:'add',row:'ans',col:k,v:s%10,sk:'adding',x,y,cin:c,s,blank:A[k]==null||B[k]==null,j:9});
+      c=Math.floor(s/10);
+      if(c){if(k<n-1)st.push({t:'acarry',row:'ac',col:k+1,v:c,sk:'carry',d:s,src:'ans:'+k,j:9});
+        else st.push({t:'alead',row:'ans',col:n,v:c,sk:'carry',d:s,j:9})}
+    }
+  }
+  return st.map(s=>Object.assign(s,{tries:0,h:0,err:new Set()}));
+}
+
+function srcOf(s){
+  switch(s.t){
+    case'mult':return['top:'+s.i,'bot:'+s.j].concat(s.cin?['c'+s.j+':'+s.i]:[]);
+    case'zero':return['bot:'+s.j];
+    case'carry':case'acarry':return[s.src];
+    case'lead':return['p'+s.j+':'+(s.col-1)];
+    case'add':return['p0:'+s.col,'p1:'+s.col].concat(s.cin?['ac:'+s.col]:[]);
+    case'alead':return['ans:'+(s.col-1)];
+  }return[];
+}
+
+function prompt(s){
+  let t='';
+  switch(s.t){
+    case'mult':
+      if(s.i==0&&s.j>0)t='Now multiply by the '+s.bj+', starting from the right. ';
+      t+='Multiply the circled digits. What goes in the yellow box?';
+      if(s.cin&&weak('carry'))t+=' Psst — is a carried number waiting up top?';
+      if(s.d>=10&&weak('place'))t+=' Remember: only the ones go in the box.';break;
+    case'carry':case'acarry':t='That was too big for one box. What number hops up to sit on top of the next column?';break;
+    case'zero':t='New row! This time we multiply by the '+s.bj+' — but it sits in the tens place. What goes in the ones box first?';if(weak('zero'))t+=' Think about what being in the tens place means.';break;
+    case'lead':t='There are no more digits on top to multiply. What do you write in the yellow box?';break;
+    case'add':t=s.col==0?'Both rows are done! Now add them together, starting on the right. What goes in the yellow box?':'Add this column'+(s.cin?' — the carried number counts too':'')+'. What goes in the box?';
+      if(s.blank)t+=' An empty space counts as 0.';
+      if(s.cin&&weak('carry'))t+=' Look for the little red number!';break;
+    case'alead':t='Last box! What goes in it?';break;
+  }return t;
+}
+
+function hint(s,l){
+  const big=Math.max(s.ai,s.bj),sm=Math.min(s.ai,s.bj);
+  switch(s.t){
+    case'mult':
+      if(l==1)return s.cin?'Multiply the '+s.ai+' and the '+s.bj+' first. Then add the little carried '+s.cin+'.':'Multiply the two circled digits. If your answer has two digits, only the ones digit goes in this box.';
+      if(l==2){if(sm==0)return'Anything times 0 is 0.';if(sm==1)return'Anything times 1 stays the same number.';
+        const seq=[];for(let k=1;k<Math.min(3,sm);k++)seq.push(big*k);return'Count in '+big+'s, '+sm+' times: '+seq.join(', ')+', … keep going until you have said '+sm+' numbers.'+(s.cin?' Then add the '+s.cin+'.':'');}
+      return s.ai+' × '+s.bj+' = '+s.p+'.'+(s.cin?' Now add the carried '+s.cin+' to it.':'')+(s.d>=10||s.cin?' Then write only the ones digit.':' It fits in one box.');
+    case'carry':case'acarry':
+      if(l==1)return'When a number is 10 or more, the ones stay in the box and the tens hop up to the next column.';
+      if(l==2)return'The number you just made was '+s.d+'. How many tens are in it?';
+      return s.d+' is '+Math.floor(s.d/10)+' ten'+(s.d>=20?'s':'')+' and '+s.d%10+' ones. You already wrote the ones.';
+    case'zero':
+      if(l==1)return'The '+s.bj+' in the tens place is really worth '+s.bj+'0, not '+s.bj+'.';
+      if(l==2)return'Multiplying by tens moves every digit one place to the left — so the ones box is left empty.';
+      return'Fill the empty ones box with the digit that means "nothing here".';
+    case'lead':case'alead':
+      if(l==1)return'Nothing is left to multiply or add, but you still have tens waiting to be carried.';
+      if(l==2)return'Instead of carrying them up, write them straight into the next box.';
+      return'It\'s the tens from '+s.d+'.';
+    case'add':
+      if(l==1)return'Add the two digits in this column'+(s.cin?', plus the little '+s.cin+' you carried':'')+'.'+(s.blank?' The empty space is 0.':'');
+      if(l==2)return'Start at '+Math.max(s.x,s.y)+' and count on '+Math.min(s.x,s.y)+'.'+(s.cin?' Then one more step for the carry.':'');
+      return s.x+' + '+s.y+' = '+(s.x+s.y)+'.'+(s.cin?' Add the carried '+s.cin+' too.':'')+((s.s>=10)?' Write only the ones digit.':'');
+  }
+}
+
+function diag(s,v){
+  if(s.t=='mult'){
+    if(s.cin&&v===s.p%10)return['carry','You did '+s.ai+' × '+s.bj+' right! But something is missing… look up at the little red '+s.cin+'.'];
+    if(s.d>=10&&v===Math.floor(s.d/10))return['place','That\'s the tens part. This box only holds the ones — the tens hop up.'];
+    return['facts','Not quite. Check '+s.ai+' × '+s.bj+' again'+(s.cin?', then add the carry':'')+'.'];
+  }
+  if(s.t=='add'){
+    if(s.cin&&v===(s.x+s.y)%10)return['carry','Good adding! But don\'t forget the little red '+s.cin+' you carried.'];
+    if(s.s>=10&&v===Math.floor(s.s/10))return['place','That\'s the tens part. Only the ones go in this box.'];
+    return['adding','Not quite — add the column again carefully.'];
+  }
+  if(s.t=='carry'||s.t=='acarry'){
+    if(v===s.d%10)return['place','That\'s the ones — you already wrote those. How many tens were there?'];
+    return['carry','Hmm. How many tens were in the number you just made?'];
+  }
+  if(s.t=='zero')return['zero','Not that one. We\'re multiplying by tens now — what holds the ones place?'];
+  return['carry','Not quite. What was left over to carry?'];
+}
+
+function newProblem(){
+  P=gen(S.level,focus);ST=build(P);si=0;G={};pts=0;
+  const la=P.top.length,lb=P.bot.length;W=la+lb+1;
+  P.top.forEach((d,i)=>G['top:'+i]={v:d,g:1});
+  P.bot.forEach((d,j)=>G['bot:'+j]={v:d,g:1});
+  G['bot:'+(W-1)]={v:'×',g:1,op:1};
+  $('sum').textContent=P.a+' × '+P.b+' = ?';
+  say('','Let\'s solve '+P.a+' × '+P.b+'. We start on the right, with the '+P.bot[0]+' at the bottom. '+prompt(ST[0]));
+  render();
+}
+
+function rowsFor(){return P.bot.length>1?[['c1','s'],['c0','s'],['top','b'],['bot','b',1],['p0','b'],['p1','b'],['ac','s',1],['ans','b']]:[['c0','s'],['top','b'],['bot','b',1],['p0','b']]}
+
+function render(){
+  const s=ST[si],on=s?s.row+':'+s.col:'',src=new Set(s?srcOf(s):[]),cj=s?s.j:99;
+  let h='';
+  for(const[id,k,ln]of rowsFor())for(let c=W-1;c>=0;c--){
+    const key=id+':'+c,g=G[key];let cl='cell '+k;
+    if(ln)cl+=' ln';if(key===on)cl+=' on';if(src.has(key))cl+=' src';
+    if(g){if(g.g)cl+=' g';if(g.op)cl+=' op';if(g.rev)cl+=' rev';if(g.nw){cl+=' nw';g.nw=0}}
+    if(id[0]=='c'&&+id[1]<cj)cl+=' old';
+    h+='<div class="'+cl+'">'+(g?g.v:'')+'</div>';
+  }
+  const gr=$('grid');gr.style.setProperty('--w',W);gr.innerHTML=h;
+  const hb=$('hintBtn');
+  if(!s){hb.disabled=true;hb.textContent='Hint';}
+  else{hb.disabled=false;hb.textContent=s.h>=3?'Show me':'Hint ('+(3-s.h)+' left)';}
+}
+
+function say(fb,ask,cls){
+  $('fb').textContent=fb;$('fb').className=cls||'';$('ask').textContent=ask;
+  $('hints').innerHTML='';$('extra').innerHTML='';
+}
+function addHint(t,l){const li=document.createElement('li');li.innerHTML='<b>Hint '+l+'</b>';li.append(t);$('hints').append(li)}
+
+function record(k,clean){S.skills[k].n++;if(clean)S.skills[k].clean++}
+
+function complete(s,rev){
+  const clean=!rev&&!s.h;
+  record(s.sk,clean&&!s.err.has(s.sk));
+  if((s.t=='mult'||s.t=='add')&&s.cin&&!s.err.has('carry'))record('carry',clean);
+  if(((s.t=='mult'&&s.d>=10)||(s.t=='add'&&s.s>=10))&&!s.err.has('place'))record('place',clean);
+  if(s.t=='mult'&&clean&&!s.err.has('facts')){const f=fk(s.ai,s.bj);if(S.facts[f]){S.facts[f]--;if(!S.facts[f])delete S.facts[f]}}
+  pts+=rev?0:Math.max(2,10-3*s.h-3*s.tries);
+  G[s.row+':'+s.col]={v:s.v,rev,nw:1};
+  si++;save();
+  if(si>=ST.length)return finish();
+  const praise=rev?'There it is.':s.tries?'You got it!':pick(['Yes!','Spot on!','Nice!','Great thinking!','Exactly!']);
+  say(praise+(ST[si].t=='zero'?' Row one is finished.':''),prompt(ST[si]),'good');
+  render();renderProg();
+}
+
+function enter(v){
+  const s=ST[si];if(!s)return;
+  if(v===s.v)return complete(s,false);
+  s.tries++;
+  const[k,msg]=diag(s,v);
+  if(!s.err.has(k)){s.err.add(k);if(k!==s.sk)record(k,false)}
+  if(k=='facts'){const f=fk(s.ai,s.bj);S.facts[f]=(S.facts[f]||0)+1}
+  save();
+  const hs=[...$('hints').children].map(li=>li.cloneNode(true));
+  say(msg,prompt(s),'bad');hs.forEach(li=>$('hints').append(li));
+  const b=$('bub');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+  if(s.tries>=2&&s.h<3&&s.h<s.tries-1){s.h++;addHint(hint(s,s.h),s.h)}
+  render();renderProg();
+}
+
+function useHint(){
+  const s=ST[si];if(!s)return;
+  if(s.h>=3){$('fb').textContent='';return complete(s,true)}
+  s.h++;addHint(hint(s,s.h),s.h);render();
+}
+
+function finish(){
+  const max=ST.length*10,r=pts/max,st=r>=.9?3:r>=.65?2:1;
+  S.stars+=st;S.hist.push({a:P.a,b:P.b,st,l:S.level});if(S.hist.length>60)S.hist.shift();save();
+  const ans=P.a*P.b;
+  $('sum').textContent=P.a+' × '+P.b+' = '+ans;
+  say('You did it!',P.a+' × '+P.b+' = '+ans+'. '+(st==3?'Brilliant — barely any help needed.':st==2?'Great work. A few tricky spots, but you got there.':'You kept going — that\'s what counts. Let\'s try another.'),'good');
+  const last=S.hist.filter(h=>h.l==S.level).slice(-3);
+  const up=S.level<4&&last.length==3&&last.every(h=>h.st>=2);
+  $('extra').innerHTML='<div class="stars">'+'★'.repeat(st)+'<span>'+'★'.repeat(3-st)+'</span></div><div class="big"><button id="again">Next problem</button>'+(up?'<button class="alt" id="up">Try level '+(S.level+1)+'</button>':'')+'</div>';
+  $('again').onclick=newProblem;
+  if(up)$('up').onclick=()=>{S.level++;save();renderLevels();newProblem()};
+  render();renderProg();
+}
+
+const PLAN={
+  facts:'Times tables are where most slips happen. The next problems will use the facts that keep tripping you up.',
+  carry:'The little carried numbers are getting lost. The next problems have lots of carrying — always look up before you write!',
+  place:'Sometimes the tens end up in the box. Remember: ones stay down, tens hop up.',
+  zero:'The placeholder zero keeps slipping away. The next problems all have a second row to practise it.',
+  adding:'The adding at the end needs care. The next problems have big rows to add up.'};
+
+function renderProg(){
+  $('meters').innerHTML=Object.keys(SK).map(k=>{const o=S.skills[k],p=o.n?Math.round(o.clean/o.n*100):0,nw=o.n<3;
+    const cls=nw?'':p<60?'low':p<85?'mid':'hi';
+    return'<div class="meter '+cls+'"><span>'+SK[k]+'</span><div class="bar"><i style="width:'+(nw?0:p)+'%"></i></div><b>'+(nw?'Not enough yet':p+'% first try')+'</b></div>'}).join('');
+  const t=tricky().slice(0,8);
+  $('chips').innerHTML=t.length?t.map(([k,n])=>'<span class="chip">'+k.replace('x',' × ')+'<small>missed '+n+'×</small></span>').join(''):'<span style="color:var(--soft);font-size:14px">None yet — great!</span>';
+  const h=S.hist.slice(-12).reverse();
+  $('hist').innerHTML=h.length?h.map(x=>'<li>'+x.a+' × '+x.b+'<span>'+'★'.repeat(x.st)+'</span></li>').join(''):'<li style="font:14px Lexend;color:var(--soft)">Finish a problem to see it here.</li>';
+  let w=null,wp=101;
+  for(const k in SK){const o=S.skills[k];if(o.n>=3){const p=o.clean/o.n*100;if(p<80&&p<wp){wp=p;w=k}}}
+  if(w)$('plan').innerHTML='<h3>Coach\'s plan: '+SK[w].toLowerCase()+'</h3><p>'+PLAN[w]+'</p>'+(w=='facts'&&t.length?'<p>Worth practising: <b>'+t.slice(0,3).map(e=>e[0].replace('x',' × ')).join(', ')+'</b>.</p>':'')+'<button id="pr">'+(focus===w?'Practising now':'Practise '+SK[w].toLowerCase())+'</button>';
+  else $('plan').innerHTML='<h3>Coach\'s plan</h3><p>'+(S.hist.length?'Everything looks solid so far. Keep going — and when three problems in a row earn two stars or more, the next level unlocks.':'Solve a few problems and the coach will spot exactly which step needs practice, then build problems just for that.')+'</p>';
+  const pr=$('pr');if(pr)pr.onclick=()=>{focus=w;showFocus();newProblem();$('grid').scrollIntoView({behavior:'smooth',block:'center'})};
+  $('totStars').textContent=S.stars;
+}
+
+function showFocus(){$('focus').classList.toggle('show',!!focus);$('focusTxt').textContent=focus?'Practising: '+SK[focus].toLowerCase():''}
+function renderLevels(){$('levels').innerHTML=Object.entries(LV).map(([k,v])=>'<button aria-pressed="'+(S.level==k)+'" data-l="'+k+'">'+v+'</button>').join('')}
+
+$('pad').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>'<button data-n="'+n+'" aria-label="'+n+'">'+n+'</button>').join('');
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)enter(+b.dataset.n)});
+$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.level=+b.dataset.l;save();renderLevels();newProblem()});
+$('hintBtn').onclick=useHint;
+$('newBtn').onclick=newProblem;
+$('focusX').onclick=()=>{focus=null;showFocus();renderProg()};
+$('reset').onclick=()=>{const b=$('reset');if(!armed){armed=1;b.classList.add('arm');b.textContent='Tap again to erase everything';setTimeout(()=>{armed=0;b.classList.remove('arm');b.textContent='Reset progress'},4000);return}
+  armed=0;S=fresh();save();focus=null;showFocus();renderLevels();newProblem();renderProg();b.classList.remove('arm');b.textContent='Reset progress'};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
+  if(/^[0-9]$/.test(e.key))enter(+e.key);else if(e.key=='h'||e.key=='H')useHint();else if(e.key=='Enter'&&!ST[si])newProblem()});
+
+renderLevels();newProblem();renderProg();
+}
+</script>
+</body>
+</html>

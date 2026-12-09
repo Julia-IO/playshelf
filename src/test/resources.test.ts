@@ -2,6 +2,16 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resources, resourcesFor, subjects } from "@/data/resources";
 
+describe("Long Multiplication Coach", () => {
+  it("belongs to Maths", () => {
+    expect(resourcesFor("maths").map((game) => game.slug)).toContain("long-multiplication-coach");
+    expect(resources.find((game) => game.slug === "long-multiplication-coach")?.subjects).toEqual(["maths"]);
+  });
+  it("has the requested 8+ age label", () => {
+    expect(resources.find((game) => game.slug === "long-multiplication-coach")?.ages).toBe("8+");
+  });
+});
+
 describe("Times Tables", () => {
   it("belongs to Maths", () => {
     expect(resourcesFor("maths").map((game) => game.slug)).toContain("times-tables");

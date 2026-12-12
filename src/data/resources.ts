@@ -4,6 +4,7 @@ import rutaThumbnail from "@/assets/la-ruta-del-tesoro.png.asset.json";
 import operationsThumbnail from "@/assets/order-of-operations-cover.png.asset.json";
 import divisionThumbnail from "@/assets/long-division-coach-cover.png.asset.json";
 import timesTablesThumbnail from "@/assets/times-tables-cover.jpg.asset.json";
+import neuroThumbnail from "@/assets/neuro-quest-cover.jpg.asset.json";
 import multiplicationThumbnail from "@/assets/long-multiplication-coach-cover.jpg.asset.json";
 
 export type Subject = { id: string; name: string; emoji: string };
@@ -35,6 +36,19 @@ export const subjects: Subject[] = [
 
 // To add a game: drop the .html file in public/games/ and add an entry here.
 export const resources: Resource[] = [
+  {
+    slug: "neuro-quest",
+    name: "Neuro Quest: The Secret Messengers",
+    file: "/games/neuro-quest.html",
+    thumb: neuroThumbnail.url,
+    subjects: ["biology"],
+    ages: "7+",
+    dateAdded: "Dec 12, 2026",
+    tags: ["Nervous system", "Brain", "Neurons", "Reflexes", "Human body"],
+    description:
+      "Join Zip on a quest through the nervous system. Map the parts of the brain, follow messages along neurons, test your reflexes and discover your body's gas and brake pedals. Earn stars and badges on every mission.",
+    color: "dot-red",
+  },
   {
     slug: "long-multiplication-coach",
     name: "Long Multiplication Coach",

@@ -43,3 +43,6 @@
 # Long Multiplication Coach
 - [x] Add the uploaded game under Maths for ages 8+ with a matching cover.
 - [x] Enable ratings and verify gameplay and voting on phone and desktop.
+
+# Neuro Quest
+- [x] Add under Biology for ages 7+ with a matching cover and working star ratings.

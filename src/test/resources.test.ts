@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resources, resourcesFor, subjects } from "@/data/resources";
 
+describe("Neuro Quest", () => {
+  it("belongs to Biology for ages 7+", () => {
+    expect(resourcesFor("biology").map((game) => game.slug)).toContain("neuro-quest");
+    expect(resources.find((game) => game.slug === "neuro-quest")?.ages).toBe("7+");
+  });
+});
+
 describe("Long Multiplication Coach", () => {
   it("belongs to Maths", () => {
     expect(resourcesFor("maths").map((game) => game.slug)).toContain("long-multiplication-coach");

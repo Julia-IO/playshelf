@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neuro Quest: The Secret Messengers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Patrick+Hand+SC&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--paper:#fbfaf6;--grey:#8c8c8c;--gold:#d8ae45;--gold-d:#b48a24;--silver:#c3c7cd;--foil:linear-gradient(135deg,#f6e3a1 0%,#d8ae45 38%,#f3d67e 55%,#b48a24 100%);--silverfoil:linear-gradient(135deg,#f1f2f4 0%,#b9bec6 45%,#e6e8eb 60%,#9aa0a9 100%);--accent:#d8ae45}
+*{box-sizing:border-box}
+html,body{margin:0;color:#fff;font-family:'Patrick Hand',system-ui,sans-serif;font-size:19px;line-height:1.4}
+html{background:#0d0d0d}
+body{min-height:100vh}
+#forest{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#app{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:14px 14px 70px}
+h1,h2{font-family:'Permanent Marker',sans-serif;font-weight:400;margin:.15em 0 .35em;line-height:1.1;letter-spacing:.02em}
+h3{font-family:'Patrick Hand SC','Patrick Hand',sans-serif;font-weight:400;margin:.2em 0 .35em;line-height:1.15;letter-spacing:.03em}
+h1{font-size:2.3rem}h2{font-size:1.55rem}h3{font-size:1.4rem}
+p{margin:.45em 0}
+b{font-weight:700}
+small{font-size:.86rem;opacity:.8}
+i,em{font-style:italic}
+/* comic panel */
+.card{position:relative;color:var(--ink);background:var(--paper);border:none;border-radius:0;padding:20px 22px;margin:16px 0}
+.card::before{content:'';position:absolute;inset:6px;border:2.5px solid var(--ink);pointer-events:none}
+.card>*{position:relative}
+.btn{font-family:'Patrick Hand SC','Patrick Hand',sans-serif;letter-spacing:.04em;font-size:1.12rem;background:var(--ink);color:#fff;border:2.5px solid var(--ink);border-radius:2px;padding:8px 20px;cursor:pointer;box-shadow:3px 3px 0 rgba(17,17,17,.35);transition:transform .08s,box-shadow .08s,background .15s;line-height:1.25}
+.btn:hover{background:#2b2b2b}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+.btn:focus-visible,.chip:focus-visible,.neu:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn.alt{background:#fff;color:var(--ink)}
+.btn.alt:hover{background:#ededea}
+.btn.teal{background:#fff;color:var(--ink)}.btn.coral,.btn.purple{background:var(--ink);color:#fff}
+.btn.sm{font-size:.95rem;padding:4px 12px}
+.btn.big{font-size:1.3rem;padding:11px 26px}
+.btn:disabled{cursor:default}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.top .btn.alt{background:transparent;color:#fff;border-color:#fff;box-shadow:none}
+.top .btn.alt:hover{background:#fff;color:var(--ink)}
+.pill{color:#fff;border:2px solid #fff;border-radius:2px;padding:2px 12px;font-size:1.05rem;font-family:'Patrick Hand SC','Patrick Hand',sans-serif;letter-spacing:.05em}
+.zip{display:flex;gap:14px;align-items:flex-start;margin:14px 0}
+.zipsvg{width:66px;height:66px;flex:none;overflow:visible;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(4deg)}}
+.bubble{position:relative;flex:1;color:var(--ink);background:#fff;border-radius:28px 30px 26px 30px;padding:14px 18px}
+.bubble::before{content:'';position:absolute;left:-15px;top:24px;border:9px solid transparent;border-right:16px solid #fff;border-left:0}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.center{text-align:center}.cr{justify-content:center}
+.opt{display:block;width:100%;text-align:left;margin:9px 0;font-family:'Patrick Hand',sans-serif;letter-spacing:0}
+.opt.right,.opt.picked{background:var(--ink);color:#fff}
+.opt.wrong{background:repeating-linear-gradient(-45deg,#fff 0 6px,#e4e4e0 6px 8px);text-decoration:line-through;animation:shake .4s;opacity:.75}
+.opt:disabled:not(.right):not(.wrong):not(.picked){opacity:.45}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.reveal{background:#fff;border:2.5px solid var(--ink);border-left:10px solid var(--ink);padding:12px 16px;margin-top:14px;animation:pop .35s}
+.hint{background:repeating-linear-gradient(-45deg,#fff 0 7px,#ecece8 7px 9px);border:2.5px dashed var(--ink);padding:10px 16px;margin-top:12px;animation:pop .3s}
+@keyframes pop{0%{transform:scale(.94);opacity:0}100%{transform:scale(1);opacity:1}}
+.tag{display:inline-block;background:var(--ink);color:#fff;font-family:'Patrick Hand SC','Patrick Hand',sans-serif;letter-spacing:.08em;padding:2px 14px;font-size:.92rem;margin-bottom:8px;transform:rotate(-1.5deg)}
+.tiles{display:flex;flex-direction:column}
+.tile{display:flex;align-items:center;gap:14px;padding:18px 20px;width:calc(100% - 28px);text-align:left;font-family:inherit;font-size:1rem;cursor:pointer;margin:8px 0;transition:transform .12s}
+.tile:hover:not(.locked){transform:translateX(4px)}
+.tile:nth-child(even){margin-left:28px}
+.tile.locked{cursor:default;background:#262626;color:#8a8a8a}.tile.locked::before{border-color:#4a4a4a}.tile.locked .num{background:#3d3d3d!important;color:#9a9a9a}.tile.locked .stars{color:#5a5a5a}
+.tile .tt{flex:1;display:flex;flex-direction:column}
+.tile .tt b{font-family:'Permanent Marker',sans-serif;font-weight:400;font-size:1.22rem;line-height:1.1}
+.num{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:1.4rem;font-family:'Permanent Marker',sans-serif;color:#fff;background:var(--ink)!important}
+.num .ico{width:22px;height:22px}
+.stars{color:var(--ink);font-size:1.25rem;letter-spacing:2px;white-space:nowrap}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;border:2px solid #fff;display:block}.dots i.on{background:#fff}
+svg{display:block;width:100%;height:auto}
+.ico{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.22em}
+.fig{max-width:300px;margin:0 auto}
+.banner{max-width:440px;margin:8px auto 0}
+.sub{font-family:'Patrick Hand SC','Patrick Hand',sans-serif;letter-spacing:.12em;color:#fff;opacity:.85;font-size:1.05rem;text-align:center;margin:0 0 6px}
+.spot{cursor:pointer}
+.pulse{animation:pulse 1.3s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{50%{transform:scale(1.25)}}
+.nerve{stroke-dasharray:6 10;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+.count{font-size:1.05rem;margin-top:8px;font-family:'Patrick Hand SC','Patrick Hand',sans-serif;letter-spacing:.05em}
+.relay{display:flex;flex-direction:column;gap:7px;align-items:center;margin:12px 0}
+.end{font-family:'Permanent Marker',sans-serif;font-size:1.2rem}
+.neu{width:54px;height:54px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;font-size:1.2rem;cursor:pointer;font-family:inherit;color:var(--ink);transition:background .1s}
+.neu.lit{background:var(--ink);color:#fff;box-shadow:0 0 0 5px var(--paper),0 0 0 8px var(--ink)}
+.neu.done{background:repeating-linear-gradient(45deg,var(--ink) 0 2px,#fff 2px 6px)}
+.footemo{display:inline-block}
+.wiggle{animation:wig .25s 5}
+@keyframes wig{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.pad{height:230px;display:grid;place-items:center;font-size:1.9rem;user-select:none;-webkit-user-select:none;cursor:pointer;text-align:center;font-family:'Permanent Marker',sans-serif;touch-action:manipulation;margin:14px 0;line-height:1.15;padding:20px}
+.pad small{font-family:'Patrick Hand',sans-serif;font-size:1rem;opacity:1;display:block;margin-top:6px}
+.pad.idle{background:var(--ink);color:#fff}
+.pad.wait{background:repeating-linear-gradient(-45deg,var(--ink) 0 12px,#3a3a3a 12px 24px);color:#fff}
+.pad.go{background:#fff;color:var(--ink)}
+.pad.card::before{border-color:#fff}
+.pad.go.card::before{border-color:var(--ink)}
+.bars .b{display:flex;align-items:center;gap:8px;margin:7px 0}
+.bars .b span.l{width:58px}
+.bars .b i{display:block;height:20px;background:var(--ink)}
+table.rt{border-collapse:collapse;margin:10px auto}table.rt td{border:2px solid var(--ink);padding:3px 14px;text-align:center}
+.zone{cursor:pointer;transition:fill .3s}
+.zone:hover{fill:#ecece8}
+.lbl{pointer-events:none;font-family:'Patrick Hand',sans-serif;font-size:15px;fill:var(--ink);transition:fill .3s}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font-family:inherit;font-size:1rem;background:#fff;border:2px solid var(--ink);border-radius:2px;padding:5px 12px;cursor:pointer;color:var(--ink)}
+.chip.sel{background:var(--ink);color:#fff;transform:rotate(-2deg)}
+.chip.gone{display:none}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.big2 .btn{padding:14px 8px;font-size:1.2rem}
+.breath{width:200px;height:200px;margin:22px auto;border-radius:50%;background:#fff;border:4px solid var(--ink);box-shadow:0 0 0 8px var(--paper),0 0 0 10px var(--ink),0 0 0 18px var(--paper),0 0 0 19px var(--ink);transform:scale(.55);display:grid;place-items:center;color:var(--ink);font-size:1.25rem;text-align:center;line-height:1.1}
+.breath b{font-size:2rem;font-family:'Permanent Marker',sans-serif;font-weight:400}
+.lane{position:relative;height:46px;border-bottom:2.5px dashed var(--ink);margin:10px 0}
+.runner{position:absolute;left:0;bottom:6px;background:var(--ink);color:#fff;padding:1px 10px;white-space:nowrap;font-size:1rem;font-family:'Patrick Hand SC','Patrick Hand',sans-serif;letter-spacing:.06em}
+.goal{position:absolute;right:0;bottom:6px;font-family:'Permanent Marker',sans-serif;font-size:1rem}
+.hidden{display:none}
+.pedals .p{display:flex;align-items:center;gap:14px;margin:10px 0;font-size:1.05rem}
+.pedals .ic{width:36px;text-align:center;display:inline-block;flex:none}
+.pedals .ic .ico{width:30px;height:30px}
+.beat{animation:beat var(--spd,1s) ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}25%{transform:scale(1.25)}}
+.shelf{display:flex;flex-wrap:wrap;justify-content:center}
+.badge{display:inline-flex;flex-direction:column;align-items:center;width:88px;margin:6px 4px;text-align:center;font-size:.85rem;line-height:1.1}
+.badge .bb{width:58px;height:58px;border-radius:50%;border:2px dashed rgba(255,255,255,.35);display:grid;place-items:center;color:rgba(255,255,255,.3);margin-bottom:5px}
+.badge .bb .ico{width:28px;height:28px}
+.badge.got .bb{border:none;background:#fff;color:var(--ink);box-shadow:0 0 0 3px #0d0d0d,0 0 0 5px #fff}
+.cert .badge .bb{border-color:#b9b9b4;color:#b9b9b4}
+.cert .badge.got .bb{background:var(--ink);color:#fff;box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink)}
+.burst{width:190px;height:190px;margin:4px auto;display:grid;place-items:center;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--ink) 0 4deg,transparent 4deg 12deg);-webkit-mask:radial-gradient(circle,#000 42%,transparent 71%);mask:radial-gradient(circle,#000 42%,transparent 71%)}
+.bigbadge{width:108px;height:108px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 6px var(--paper),0 0 0 9px var(--ink);animation:pop .5s}
+.bigbadge .ico{width:54px;height:54px}
+.certico{color:var(--ink);margin-bottom:4px}.certico .ico{width:58px;height:58px}
+.grown{font-size:.92rem;opacity:.6;margin-top:28px;text-align:center}
+.link{background:none;border:none;font-family:inherit;font-size:.9rem;text-decoration:underline;cursor:pointer;color:inherit;padding:0}
+input.txt{font-family:inherit;font-size:1.2rem;padding:9px 12px;border:2.5px solid var(--ink);border-radius:2px;width:100%;background:#fff;color:var(--ink)}
+.cert{text-align:center;padding:30px 24px}
+.cert h1{font-size:2.4rem}
+.confetti{position:fixed;top:-20px;width:8px;height:13px;z-index:50;pointer-events:none;animation:fall linear forwards;border:1.5px solid var(--ink)}
+@keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
+ul.wq{text-align:left;padding-left:22px}ul.wq li{margin:6px 0}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);display:grid;place-items:center;z-index:60;animation:pop .2s}
+
+/* Neurocomic touch: gold & silver foil accents */
+.stars{color:var(--gold-d)}
+.pill{border-color:var(--silver);color:#fff}.pill::first-letter{color:var(--gold)}
+.top .btn.alt{border-color:var(--silver);color:var(--silver)}
+.dots i{border-color:var(--silver)}.dots i.on{background:var(--gold);border-color:var(--gold)}
+.reveal{border-left-color:var(--gold)}
+.neu.lit{background:var(--foil);color:var(--ink)}
+.badge .bb{border-color:rgba(195,199,205,.45);color:rgba(195,199,205,.45)}
+.badge.got .bb{background:var(--foil);box-shadow:0 0 0 3px #0d0d0d,0 0 0 5px var(--gold)}
+.cert .badge.got .bb{background:var(--foil);color:var(--ink);box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink)}
+.bigbadge{background:var(--foil);color:var(--ink)}
+.certico{color:var(--gold-d)}
+.cert h2{background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.6px var(--gold-d)}
+.tile:not(.locked) .num{background:var(--ink)!important;box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--gold)}
+.chip.sel{box-shadow:3px 3px 0 var(--gold)}
+.opt.right{box-shadow:inset 6px 0 0 var(--gold)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#111" stroke-width="1.4"/></pattern>
+  <pattern id="xhatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6M0 0H6" stroke="#111" stroke-width="1.2"/></pattern>
+</svg>
+<svg id="forest" aria-hidden="true"></svg>
+<div id="app"></div>
+<script>
+/* ---------- engraved neuron forest (background) ---------- */
+(function(){let seed=11;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;const P=[],G=[];
+ function br(x,y,a,l,w,d,gold){const x2=x+Math.cos(a)*l,y2=y+Math.sin(a)*l,mx=(x+x2)/2+(r()-.5)*l*.35,my=(y+y2)/2+(r()-.5)*l*.35;
+  P.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke-width="${w.toFixed(2)}"/>`);
+  if(d>0){const n=r()<.3?3:2;for(let i=0;i<n;i++)br(x2,y2,a+(i-(n-1)/2)*(.55+r()*.35)+(r()-.5)*.3,l*(.6+r()*.18),w*.68,d-1,gold)}
+  else if(gold&&r()<.18)G.push(`<circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="${(2+r()*3).toFixed(1)}"/>`)}
+ for(let x=-10;x<=420;x+=48)br(x+(r()-.5)*20,830,-Math.PI/2+(r()-.5)*.25,110+r()*90,6,5,1);
+ for(let x=10;x<=400;x+=62)br(x+(r()-.5)*20,-20,Math.PI/2+(r()-.5)*.3,70+r()*50,3.6,4,0);
+ for(let k=0;k<7;k++){const x=r()*400,y=180+r()*440;G.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/>`);for(let j=0;j<6;j++)br(x,y,j*Math.PI/3+r()*.5,14+r()*12,1.6,2,0)}
+ document.getElementById('forest').outerHTML=`<svg id="forest" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round" opacity=".13">${P.join('')}</g><g fill="#d8ae45" opacity=".38">${G.join('')}</g></svg>`;
+})();
+
+/* ---------- state ---------- */
+let S={};
+try{S=JSON.parse(localStorage.getItem('neuroquest'))||{}}catch(e){S={}}
+S.stars=S.stars||{};S.brakes=S.brakes||[];
+function save(){try{localStorage.setItem('neuroquest',JSON.stringify(S))}catch(e){}}
+const app=document.getElementById('app');
+let M=null,TIMERS=[];
+function later(fn,ms){const id=setTimeout(fn,ms);TIMERS.push(id);return id}
+function clearTimers(){TIMERS.forEach(clearTimeout);TIMERS=[]}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=()=>esc(S.name||'explorer');
+const val=x=>typeof x==='function'?x():x;
+const total=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
+
+/* ---------- sound ---------- */
+let AC=null,muted=false;
+function tone(f,d=.12,type='sine',v=.07){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);const t=AC.currentTime;g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+const blip=f=>tone(f||620);
+const ding=()=>{tone(660,.12);setTimeout(()=>tone(990,.22),110)};
+const buzz=()=>tone(150,.25,'square',.04);
+const fanfare=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.07),i*120));
+
+/* ---------- pieces ---------- */
+const ZIP=`<svg viewBox="0 0 80 80" class="zipsvg" aria-hidden="true"><g filter="url(#rough)" stroke-linejoin="round" stroke-linecap="round"><g stroke="#d8ae45" stroke-width="2.6"><path d="M40 -1V-7M79 27l6-2M66 80l4 5M14 80l-4 5M1 27l-6-2"/></g><defs><linearGradient id="zfoil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a1"/><stop offset=".45" stop-color="#d8ae45"/><stop offset=".6" stop-color="#f3d67e"/><stop offset="1" stop-color="#b48a24"/></linearGradient></defs><path d="M40 4 L50 29 L76 31 L56 48 L63 76 L40 61 L17 76 L24 48 L4 31 L30 29 Z" fill="url(#zfoil)" stroke="#f6e3a1" stroke-width="2"/><path d="M27.5 42.5 Q33 36.5 38.5 42.5 Q33 46 27.5 42.5Z M41.5 42.5 Q47 36.5 52.5 42.5 Q47 46 41.5 42.5Z" fill="#111"/><path d="M28 35.5 Q33 33 38 35.5 M42 35.5 Q47 33 52 35.5" stroke="#111" stroke-width="2.2" fill="none"/><path d="M36.5 52.5 Q40 54.5 43.5 52.5" stroke="#111" stroke-width="2" fill="none"/></g></svg>`;
+const zipSay=html=>`<div class="zip">${ZIP}<div class="bubble">${html}</div></div>`;
+const BANNER=t=>`<svg viewBox="0 0 360 92" class="banner" role="img" aria-label="${t}"><defs><linearGradient id="bfoil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a1"/><stop offset=".4" stop-color="#d8ae45"/><stop offset=".55" stop-color="#f3d67e"/><stop offset="1" stop-color="#b48a24"/></linearGradient></defs><text x="180" y="58" text-anchor="middle" font-family="'Permanent Marker',sans-serif" font-size="46" fill="url(#bfoil)" letter-spacing="2" textLength="330" lengthAdjust="spacingAndGlyphs">${t.toUpperCase()}</text><path d="M52,74 C120,67 236,79 308,70" stroke="#c3c7cd" stroke-width="5" fill="none" stroke-linecap="round" filter="url(#rough)"/><path d="M96,85 C150,81 214,87 266,83" stroke="#c3c7cd" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/></svg>`;
+const ICONS={
+compass:'<circle cx="24" cy="24" r="18"/><path d="M24 4v5M24 39v5M4 24h5M39 24h5"/><path d="M31 17 L27 27 L17 31 L21 21Z" fill="currentColor"/>',
+spark:'<path d="M27 4 L12 27 H23 L20 44 L36 19 H25 Z" fill="currentColor"/>',
+hand:'<path d="M16 27V13a3 3 0 0 1 6 0v9M22 22V9a3 3 0 0 1 6 0v13M28 22V11a3 3 0 0 1 6 0v13M34 24v-7a3 3 0 0 1 6 0v12c0 9-6 15-15 15c-6 0-9-3-12-8l-6-9a3 3 0 0 1 5-3l4 5"/>',
+map:'<path d="M5 12 L17 7 L31 12 L43 7 V36 L31 41 L17 36 L5 41Z"/><path d="M17 7V36M31 12V41"/>',
+lens:'<circle cx="20" cy="20" r="12"/><path d="M29 29 L42 42" stroke-width="5"/>',
+breath:'<path d="M5 15c6-5 10 5 16 0s10-5 16 0c2 1.5 4 1.5 6 0"/><path d="M5 25c6-5 10 5 16 0s10-5 16 0c2 1.5 4 1.5 6 0"/><path d="M5 35c6-5 10 5 16 0s10-5 16 0c2 1.5 4 1.5 6 0"/>',
+brain:'<path d="M24 9c-3-4-11-3-12 3c-6 0-8 7-5 11c-3 4-1 10 4 11c1 5 8 6 13 3c5 3 12 2 13-3c5-1 7-7 4-11c3-4 1-11-5-11c-1-6-9-7-12-3z"/><path d="M24 9v28M17 17c3 1 4 4 3 7M31 17c-3 1-4 4-3 7M13 28c3-1 5 1 6 3M35 28c-3-1-5 1-6 3"/>',
+heart:'<path d="M24 41 C10 31 5 23 5 16 a9 9 0 0 1 19-4 a9 9 0 0 1 19 4 c0 7-5 15-19 25z" fill="currentColor"/>',
+eye:'<path d="M3 24 C12 11 36 11 45 24 C36 37 12 37 3 24Z"/><circle cx="24" cy="24" r="7" fill="currentColor"/>',
+belly:'<path d="M18 5v9c0 4-9 6-9 16c0 8 6 13 14 13c9 0 15-5 15-12c0-6-5-9-10-9c-4 0-6-3-6-8V5"/>',
+lock:'<rect x="11" y="21" width="26" height="20" rx="2" fill="currentColor"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/>'};
+const ico=(n,c='')=>`<svg class="ico ${c}" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||''}</svg>`;
+function confetti(){const cols=['#d8ae45','#f3d67e','#c3c7cd','#111','#fff'];for(let i=0;i<46;i++){const s=document.createElement('span');s.className='confetti';s.style.left=Math.random()*100+'vw';s.style.background=cols[i%cols.length];s.style.animationDuration=(1.8+Math.random()*1.8)+'s';s.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),4500)}}
+
+function screen(html,noTop){clearTimers();app.innerHTML=(noTop?'':`<div class="top"><button class="btn alt sm" data-home>Map</button><span class="pill">★ ${total()} / 18</span><button class="btn alt sm" data-mute>${muted?'Sound off':'Sound on'}</button></div>`)+html;window.scrollTo(0,0)}
+app.addEventListener('click',e=>{
+  if(e.target.closest('[data-home]')){blip(440);home()}
+  if(e.target.closest('[data-reset]')){blip(440);askReset()}
+  const m=e.target.closest('[data-mute]');if(m){muted=!muted;m.textContent=muted?'Sound off':'Sound on'}
+});
+
+function askReset(){
+  if(document.getElementById('rs'))return;
+  const o=document.createElement('div');o.id='rs';o.className='overlay';
+  o.innerHTML=`<div class="card center" style="max-width:420px;margin:0 16px"><h3>Start a brand-new quest?</h3><p>This wipes the name, all stars, badges and brake buttons, so a new explorer can begin from Mission 1.</p><div class="row cr"><button class="btn alt" data-no>Keep playing</button><button class="btn coral" data-yes>Yes, start over</button></div></div>`;
+  document.body.appendChild(o);
+  o.querySelector('[data-no]').onclick=()=>o.remove();
+  o.onclick=e=>{if(e.target===o)o.remove()};
+  o.querySelector('[data-yes]').onclick=()=>{o.remove();S={stars:{},brakes:[]};try{localStorage.removeItem('neuroquest')}catch(e){}M=null;tone(330,.3,'triangle');intro()};
+}
+
+/* ---------- step builders ---------- */
+function goBtn(st,label){const r=st.querySelector('.nx')||st;r.insertAdjacentHTML('beforeend',`<div class="row"><button class="btn" data-go>${label||'Next'}</button></div>`);st.querySelector('[data-go]').onclick=()=>{blip(700);next()}}
+function talk(html,label){return st=>{st.innerHTML=zipSay(val(html))+'<div class="nx"></div>';goBtn(st,label)}}
+function quiz(q,opts){return st=>{
+  st.innerHTML=`<div class="card"><div class="tag">Quick check</div><h3>${q}</h3>${opts.map((o,i)=>`<button class="btn alt opt" data-i="${i}">${o.t}</button>`).join('')}<div class="fb"></div><div class="nx"></div></div>`;
+  const fb=st.querySelector('.fb');
+  st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];
+    if(o.ok){b.classList.add('right');st.querySelectorAll('.opt').forEach(x=>x.disabled=true);fb.innerHTML=`<div class="reveal">${o.why}</div>`;ding();goBtn(st)}
+    else{b.classList.add('wrong');b.disabled=true;M.mistakes++;fb.innerHTML=`<div class="hint">${o.why}</div>`;buzz()}
+  })}}
+function wonder(q,opts,reveal){return st=>{
+  st.innerHTML=`<div class="card"><div class="tag">Wonder question</div><h3>${q}</h3><p><small>Scientists always guess first. There's no wrong guess!</small></p>${opts.map((o,i)=>`<button class="btn alt opt" data-i="${i}">${o.t}</button>`).join('')}<div class="fb"></div><div class="nx"></div></div>`;
+  st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];b.classList.add('picked');st.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+    st.querySelector('.fb').innerHTML=`<div class="reveal"><b>${o.best?'You thought like a real scientist. That\'s it!':'Interesting guess! Here\'s the surprise:'}</b><br>${reveal}</div>`;ding();goBtn(st)})}}
+function spotMarker(s){return `<g class="spot" data-s="${s.id}" role="button" aria-label="${s.id}"><circle class="ring pulse" cx="${s.x}" cy="${s.y}" r="15" fill="#e2bb55" stroke="#111" stroke-width="2.5"/><text x="${s.x}" y="${s.y+6}" text-anchor="middle" font-size="19" font-family="Permanent Marker, sans-serif" fill="#111" style="pointer-events:none">?</text></g>`}
+function explore(intro,svg,spots){return st=>{
+  const found=new Set();
+  st.innerHTML=zipSay(val(intro))+`<div class="card center">${svg.replace('</svg>',spots.map(spotMarker).join('')+'</svg>')}<p class="count">Found 0 / ${spots.length}</p></div><div class="info"></div><div class="nx"></div>`;
+  st.querySelectorAll('.spot').forEach(g=>g.onclick=()=>{const s=spots.find(x=>x.id===g.dataset.s);
+    const c=g.querySelector('circle');c.classList.remove('pulse');c.setAttribute('fill','#111');const tx=g.querySelector('text');tx.textContent='✓';tx.setAttribute('fill','#fff');
+    const info=st.querySelector('.info');info.innerHTML=`<div class="card" style="animation:pop .3s"><h3>${s.title}</h3><p>${s.text}</p></div>`;
+    if(!found.has(s.id)){found.add(s.id);ding()}
+    st.querySelector('.count').textContent=`Found ${found.size} / ${spots.length}`;
+    if(found.size===spots.length&&!st.querySelector('[data-go]'))goBtn(st);
+    info.scrollIntoView({behavior:'smooth',block:'nearest'});
+  })}}
+
+/* ---------- drawings (engraving style: ink, cream, gold, cross-hatching) ---------- */
+const BODY_SVG=(()=>{
+ const S0=[140,86],SG=[[140,93,140,97,140,100],[128,104,104,104,92,112],[80,118,76,134,76,150],[74,176,70,196,68,214],[64,240,58,270,56,296],[52,306,44,316,42,330],[40,344,46,357,52,357],[58,357,62,346,64,334],[66,318,70,306,72,298],[78,268,84,240,88,216],[92,196,96,176,100,162],[104,190,106,212,104,232],[102,250,98,262,98,280],[98,320,106,360,112,400],[114,430,112,470,116,500],[116,510,104,516,100,524],[98,532,112,534,130,532],[134,522,132,510,132,500],[134,470,138,430,140,400],[142,360,146,320,150,296]];
+ let d=`M${S0}`;SG.forEach(s=>d+=`C${s[0]},${s[1]} ${s[2]},${s[3]} ${s[4]},${s[5]}`);
+ const pts=[S0,...SG.map(s=>[s[4],s[5]])];
+ for(let i=SG.length-1;i>=0;i--){const s=SG[i],p=pts[i];d+=`C${300-s[2]},${s[3]} ${300-s[0]},${s[1]} ${300-p[0]},${p[1]}`}
+ d+='Z';
+ const HEAD='M150,14 C171,14 181,31 181,51 C181,62 178,72 172,80 C166,89 158,95 150,95 C142,95 134,89 128,80 C122,72 119,62 119,51 C119,31 129,14 150,14Z';
+ const BRAIN='M123,47 C119,28 134,18 150,18 C166,18 181,28 177,47 C169,51 158,49 150,51 C142,49 131,51 123,47Z';
+ const half=x=>`<g>${x}</g><g transform="matrix(-1 0 0 1 300 0)">${x}</g>`;
+ const P=(a,o='')=>a.map(p=>`<path d="${p}"${o}/>`).join('');
+ const NV=['M150,108 C132,110 110,114 98,124 C90,150 86,186 82,214 C76,248 70,276 66,300 C62,318 58,334 54,350',
+  'M98,124 C86,150 80,190 76,222 C70,254 64,280 60,300 C56,316 50,330 46,342',
+  'M150,120 C130,124 108,132 100,146 C98,178 94,208 90,230 C84,262 78,286 70,304 C66,322 62,338 60,350',
+  'M150,256 C140,268 128,282 124,300 C118,330 120,362 122,400 C124,440 122,474 122,504 C120,514 114,522 108,528',
+  'M150,264 C144,288 138,312 136,340 C134,372 134,400 132,424 C130,454 128,482 128,506 C126,516 124,524 122,530'];
+ const TW=['M96,130 l-9,4','M86,178 l-7,7','M84,196 l6,8','M80,226 l-6,9','M78,240 l7,7','M70,272 l-5,8','M74,262 l6,7','M64,312 l-6,6','M58,336 l-5,4','M52,344 l3,10','M47,342 l-2,9','M60,350 l2,8',
+  'M124,306 l-10,6','M121,330 l9,8','M121,352 l-9,6','M122,376 l8,7','M135,330 l7,9','M135,362 l-6,8','M134,392 l7,6','M123,428 l-8,7','M122,452 l7,8','M131,446 l6,8','M129,478 l-6,7','M122,486 l-6,7','M116,522 l-6,4','M126,524 l-2,7'];
+ const IC=[134,152,170,188,206,224].map(y=>`M150,${y} C138,${y} 122,${y+4} 106,${y+12}`);
+ const nerves=half(`<g stroke="#111" stroke-width="2.4" fill="none">${P(NV)}</g><g stroke="#111" stroke-width="1.1" fill="none">${P(IC)}${P(TW)}${P(['M147,252 L144,278','M149,254 L148,282','M146,256 L140,276'])}</g><g class="nerve" stroke="#e2bb55" stroke-width="1.4" fill="none">${P(NV)}</g>${IC.map(p=>`<circle cx="145" cy="${p.split(',')[1].split(' ')[0]}" r="1.7" fill="#fff" stroke="#111" stroke-width=".7"/>`).join('')}`);
+ const anat=half(`<g stroke="#111" stroke-width=".9" fill="none" opacity=".45"><path d="M108,114 Q126,120 146,113"/><path d="M110,158 Q128,172 147,163"/><path d="M110,272 Q130,282 148,294"/><path d="M116,398 q9,6 19,0"/><path d="M74,212 q7,4 13,2"/><path d="M47,340 L45,352 M52,343 L51,356 M57,342 L58,354"/><path d="M141,94 C140,98 136,104 126,107"/><path d="M118,190 Q122,210 120,232"/></g>`);
+ const verts=Array.from({length:18},(_,k)=>`<rect x="143.5" y="${100+k*9}" width="13" height="7" rx="2.5" fill="#fff" stroke="#111" stroke-width=".9"/>`).join('');
+ const gy=[];[[137,40],[163,40]].forEach(([cx,cy],h)=>{for(const [r,ph] of [[4,0],[8.5,1.3],[13,2.1],[17.5,.7],[22,1.8]]){let s='';for(let k=0;k<=60;k++){const t=Math.PI*(1+k/60*1.15)-.08,w=1+.13*Math.sin(t*9+ph)+.06*Math.sin(t*17+ph*2),x=cx+Math.cos(t)*r*1.05*w*(h?-1:1),y=cy+Math.sin(t)*r*.95*w;s+=(k?'L':'M')+x.toFixed(1)+','+y.toFixed(1)}gy.push(s)}});
+ const face=half(`<path d="M131,55.5 Q137,52.5 145,54.5" stroke-width="1.1"/><path d="M132,61 Q138,57.5 144,60.5" stroke-width="1"/><path d="M133.5,61.6 Q138,63.4 143,61.4" stroke-width=".7" opacity=".7"/><circle cx="138.3" cy="60.6" r="1.7" fill="#111" opacity=".55" stroke="none"/><path d="M146.5,62 C146,66 145.5,70 144.5,72.5" stroke-width=".8" opacity=".6"/><path d="M144.5,72.5 Q146.5,75 148.5,74" stroke-width=".9"/><path d="M143.5,82.3 Q147,80.6 150,81.6" stroke-width="1"/><path d="M144.5,82.6 Q147,85.6 150,85.8" stroke-width=".7" opacity=".6"/><path d="M127,66 Q130,74 136,79" stroke-width=".7" opacity=".35"/>`);
+ const L=(x,y,t,a,lx,ly)=>`<path d="M${a==='end'?x+3:x-3},${y-3} L${lx},${ly}" stroke="#111" stroke-width=".6" fill="none"/><circle cx="${lx}" cy="${ly}" r="1.3" fill="#111"/><text x="${x}" y="${y}" text-anchor="${a}" font-family="'Patrick Hand',sans-serif" font-size="14" fill="#111">${t}</text>`;
+ return `<svg viewBox="-72 4 444 560" class="fig" style="max-width:430px" aria-label="Anatomical drawing of the human nervous system, front view">
+<defs><pattern id="fh" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="3.2" stroke="#111" stroke-width=".55" opacity=".6"/></pattern>
+<mask id="bshade" maskUnits="userSpaceOnUse" x="-80" y="0" width="460" height="570"><path d="${d}" fill="#fff"/><path d="${HEAD}" fill="#fff"/><path d="${d}" fill="#000" transform="translate(-11,-3)"/><path d="${HEAD}" fill="#000" transform="translate(-9,-2)"/></mask>
+<clipPath id="bclip"><path d="${BRAIN}"/></clipPath></defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="${d}" fill="#fff" stroke="#111" stroke-width="1.7"/>
+${half('<path d="M120,48 C114,46 113,64 121,68" fill="#fff" stroke="#111" stroke-width="1.4"/><path d="M119,53 q-2.5,4 .5,9" fill="none" stroke="#111" stroke-width=".8"/>')}
+<path d="${HEAD}" fill="#fff" stroke="#111" stroke-width="1.7"/>
+<g mask="url(#bshade)"><rect x="-80" width="460" height="570" fill="url(#fh)"/></g>
+${anat}
+<g opacity=".9">${verts}</g>
+${nerves}
+<path d="M150,93 L150,254" stroke="#111" stroke-width="6.5" fill="none"/><path d="M150,93 L150,254" stroke="#e2bb55" stroke-width="2" fill="none" class="nerve"/>
+<path d="${BRAIN}" fill="#111" stroke="#111" stroke-width="2.2"/>
+<g clip-path="url(#bclip)"><g stroke="#fff" stroke-width="1" fill="none" opacity=".9">${P(gy)}</g></g>
+<path d="M150,18 L150,51" stroke="#fff" stroke-width="1.6"/>
+<path d="M121,49 C120,38 122,30 127,24" fill="none" stroke="#111" stroke-width=".8" stroke-dasharray="2 2" opacity=".6"/>
+<g fill="none" stroke="#111">${face}</g>
+<path d="M148.5,74 Q150,75 151.5,74" fill="none" stroke="#111" stroke-width=".9"/>
+</g>
+<g>${L(30,104,'brachial plexus','end',100,120)}${L(30,256,'radial nerve','end',68,262)}${L(30,424,'femoral nerve','end',122,414)}${L(270,104,'vertebrae','start',157,140)}${L(270,180,'intercostal nerves','start',190,192)}${L(270,296,'cauda equina','start',153,272)}${L(270,446,'sciatic nerve','start',169,446)}${L(30,30,'cerebrum','end',126,34)}</g>
+<text x="150" y="556" text-anchor="middle" font-family="'Patrick Hand SC','Patrick Hand',sans-serif" font-size="14" letter-spacing=".5" fill="#111">Fig. 1. The nervous system, seen from the front.</text>
+</svg>`;
+})();
+
+const NEURON_SVG=`<svg viewBox="0 0 400 200" aria-label="A neuron">
+<g filter="url(#rough)" stroke="#111" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" stroke-width="3.6" d="M80,100 L42,60 L26,40 M42,60 L20,64 M80,100 L36,106 L14,96 M36,106 L18,122 M80,100 L46,146 L30,168 M46,146 L22,152 M80,100 L70,46 L60,24 M70,46 L84,26 M80,100 L78,160 L70,184"/>
+<path fill="none" stroke-width="2" d="M26,40 l-6,-6 M26,40 l2,-9 M14,96 l-8,-2 M30,168 l-6,7 M60,24 l-3,-8 M84,26 l5,-6 M70,184 l-6,6 M20,64 l-8,-3 M18,122 l-8,4 M22,152 l-8,2"/>
+<path fill="none" stroke-width="7" d="M106,100 L324,100"/>
+${[122,168,214,260].map(x=>`<rect x="${x}" y="87" width="38" height="26" rx="13" fill="#fff" stroke-width="3"/><path d="M${x+9},93 q4,7 0,14 M${x+19},93 q4,7 0,14 M${x+29},93 q4,7 0,14" fill="none" stroke-width="1.5"/>`).join('')}
+<path fill="none" stroke-width="3.6" d="M322,100 L350,70 M322,100 L358,100 M322,100 L350,130"/>
+<circle cx="352" cy="68" r="8" fill="#111"/><circle cx="361" cy="100" r="8" fill="#111"/><circle cx="352" cy="132" r="8" fill="#111"/>
+<circle cx="80" cy="100" r="30" fill="#111" stroke-width="3"/><circle cx="80" cy="100" r="12" fill="#e2bb55" stroke="none"/><circle cx="80" cy="100" r="4.5" fill="#111" stroke="none"/>
+</g></svg>`;
+
+/* ---------- custom steps ---------- */
+function race(st){
+  const opts=[{t:'BUMP gets there first',best:1},{t:'OUCH gets there first'},{t:'They arrive at exactly the same time'}];
+  st.innerHTML=`<div class="card"><div class="tag">Wonder race</div><h3>You stub your toe on the table!</h3><p>Two messengers zoom off to tell your brain: <b>BUMP</b> (the touch) and <b>OUCH</b> (the achy pain). Who do you think reaches the brain first?</p>${opts.map((o,i)=>`<button class="btn alt opt" data-i="${i}">${o.t}</button>`).join('')}
+  <div class="track hidden"><div class="lane"><span class="runner" id="r1">BUMP</span><span class="goal">brain</span></div><div class="lane"><span class="runner" id="r2">OUCH</span><span class="goal">brain</span></div></div><div class="fb"></div><div class="nx"></div></div>`;
+  st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];b.classList.add('picked');st.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+    st.querySelector('.track').classList.remove('hidden');const r1=st.querySelector('#r1'),r2=st.querySelector('#r2');
+    later(()=>{r1.style.transition='left 1.1s ease-in';r2.style.transition='left 4s linear';r1.style.left='calc(100% - 150px)';r2.style.left='calc(100% - 150px)';blip(880)},80);
+    later(()=>ding(),1200);
+    later(()=>{st.querySelector('.fb').innerHTML=`<div class="reveal"><b>${o.best?'Spot on!':'Surprise!'} BUMP wins by a mile!</b><br>Touch messages ride on thick, super-fast nerve cables, up to about <b>120 metres per second</b>. That's faster than a racing car. The achy OUCH rides on thin, slow cables, about as fast as you walk.<br><br>That's why you feel the bump first… and a moment later… <b>OUUUCH!</b><br><br>Next time you bump something, see if you can notice the gap!</div>`;goBtn(st)},4300);
+  })}
+
+function relay(st){
+  const NN=7,win=[1600,1100,800],off=[0,70,115,70,0,-70,-115];let round=0,idx=0,run=false,t=null,fizzled=false;
+  st.innerHTML=`<div class="card"><div class="tag">Game</div><h3>Send the message <i>“WIGGLE YOUR TOES!”</i> from brain to toes</h3><p>Tap each neuron the moment it glows. Too slow and the message fizzles out! Each round gets faster.</p><p class="ri"><b>Round 1 of 3</b></p>
+  <div class="relay"><div class="end">Brain</div>${off.map((o,i)=>`<button class="neu" data-i="${i}" style="transform:translateX(${o}px)" aria-label="neuron ${i+1}">✦</button>`).join('')}<div class="end"><span class="footemo">Toes</span></div></div>
+  <div class="fb"></div><div class="row cr"><button class="btn teal" data-start>Start round 1</button></div><div class="nx"></div></div>`;
+  const neus=[...st.querySelectorAll('.neu')],fb=st.querySelector('.fb'),sb=st.querySelector('[data-start]'),ri=st.querySelector('.ri');
+  const reset=()=>neus.forEach(n=>n.className='neu');
+  function light(i){neus.forEach(n=>n.classList.remove('lit'));neus[i].classList.add('lit');t=later(fizzle,win[round])}
+  function fizzle(){run=false;if(!fizzled){M.mistakes++;fizzled=true}reset();buzz();fb.innerHTML=`<div class="hint">Fizzle! The message got lost on the way. Try that round again!</div>`;sb.textContent='Try again';sb.parentNode.classList.remove('hidden')}
+  sb.onclick=()=>{fb.innerHTML='';reset();idx=0;run=true;sb.parentNode.classList.add('hidden');light(0)};
+  neus.forEach(n=>n.onclick=()=>{if(!run||+n.dataset.i!==idx)return;clearTimeout(t);n.classList.remove('lit');n.classList.add('done');blip(420+idx*70);idx++;
+    if(idx<NN)return light(idx);
+    run=false;const f=st.querySelector('.footemo');f.classList.remove('wiggle');void f.offsetWidth;f.classList.add('wiggle');ding();round++;fizzled=false;
+    if(round<3){fb.innerHTML=`<div class="reveal">Toes wiggled! Message delivered!${round===1?' Now the neurons will fire faster…':' Last round: SUPER speed!'}</div>`;ri.innerHTML=`<b>Round ${round+1} of 3</b>`;sb.textContent=`Start round ${round+1}`;sb.parentNode.classList.remove('hidden')}
+    else{ri.innerHTML='<b>All 3 rounds done!</b>';fb.innerHTML=`<div class="reveal">You did it! In your real body, this relay happens in a tiny fraction of a second, and billions of them are happening right now while you read this.</div>`;goBtn(st)}
+  })}
+
+function predict(st){
+  const o=['I\'ll get faster','I\'ll get slower','I\'ll stay about the same'];
+  st.innerHTML=`<div class="card"><div class="tag">Make a prediction</div><h3>You'll test your reaction speed 3 times. What do you think will happen?</h3>${o.map((t,i)=>`<button class="btn alt opt" data-i="${i}">${t}</button>`).join('')}<div class="fb"></div><div class="nx"></div></div>`;
+  st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{M.pred=+b.dataset.i;b.classList.add('picked');st.querySelectorAll('.opt').forEach(x=>x.disabled=true);st.querySelector('.fb').innerHTML=`<div class="reveal">Prediction saved! Real scientists always write down what they expect <i>before</i> an experiment. Then they check. Let's test it!</div>`;blip();goBtn(st,'To the lab')})}
+
+function reaction(st){
+  const times=[];let state='idle',t0=0,to=null;
+  st.innerHTML=`<div class="card"><div class="tag">Experiment</div><h3>Reaction Lab</h3><p>Tap the pad to start. When it turns <b>WHITE</b>, tap as fast as you can!</p><div class="pad idle card" id="pad">Tap to start<br><small>Try 1 of 3</small></div><div class="nx"></div></div>`;
+  const pad=st.querySelector('#pad');
+  pad.onpointerdown=e=>{e.preventDefault();
+    if(state==='idle'){state='wait';pad.className='pad wait card';pad.innerHTML='Wait for white…';blip(300);to=later(()=>{state='go';pad.className='pad go card';pad.innerHTML='TAP NOW!';t0=performance.now()},1400+Math.random()*2600)}
+    else if(state==='wait'){clearTimeout(to);state='idle';pad.className='pad idle card';buzz();pad.innerHTML='Too early!<br><small>Your brain made a guess instead of waiting. Brains LOVE to predict! Tap to try again.</small>'}
+    else if(state==='go'){const ms=Math.round(performance.now()-t0);times.push(ms);ding();
+      if(times.length<3){state='idle';pad.className='pad idle card';pad.innerHTML=`${ms} ms!<br><small>Tap for try ${times.length+1} of 3</small>`}
+      else{state='done';pad.className='pad idle card';pad.innerHTML=`${ms} ms!<br><small>Experiment complete</small>`;M.rt=times;goBtn(st,'See my results')}}
+  }}
+
+function results(st){
+  const t=M.rt||[300,300,300],avg=Math.round(t.reduce((a,b)=>a+b,0)/t.length),mx=Math.max(...t);
+  const actual=Math.abs(t[2]-t[0])<25?2:(t[2]<t[0]?0:1);const names=['get faster','get slower','stay about the same'];
+  st.innerHTML=`<div class="card"><div class="tag">Results</div><h3>Your reaction times</h3><div class="bars">${t.map((v,i)=>`<div class="b"><span class="l">Try ${i+1}</span><i style="width:${Math.max(12,v/mx*70)}%"></i><span>${v} ms</span></div>`).join('')}</div>
+  <p>Average: <b>${avg} ms</b>. That's ${avg} <i>thousandths</i> of a second for the WHOLE trip: eyes → brain → decide → spinal cord → finger!${avg<230?' Lightning fast!':''}</p>
+  <p><small>Most people land somewhere around 200–300 ms. (Tapping on a phone or tablet adds a tiny delay too!)</small></p>
+  <div class="reveal">You predicted you'd <b>${names[M.pred??2]}</b>.<br>What happened: you <b>${names[actual]}</b>. ${actual===M.pred?'Your prediction was right!':'Your prediction was different. And that\'s great: surprises are how scientists discover new things!'}${actual===0?'<br><br>Why might you get faster? Your brain learns what to expect, so it gets ready sooner.':''}</div><div class="nx"></div></div>`;
+  goBtn(st)}
+
+function ruler(st){
+  const rows=[[5,.10],[10,.14],[15,.17],[20,.20],[25,.23],[30,.25]];
+  st.innerHTML=`<div class="card"><div class="tag">Real-world challenge (with a grown-up)</div><h3>The Ruler Drop</h3>
+  <p>1. A grown-up holds a 30 cm ruler at the top, hanging down.<br>2. Hold your thumb and finger open around the 0 end, without touching.<br>3. Without warning, they let go. <b>Catch it!</b><br>4. Look at the number where you caught it.</p>
+  <table class="rt"><tr><td><b>Caught at</b></td><td><b>Reaction time</b></td></tr>${rows.map(r=>`<tr><td>${r[0]} cm</td><td>${r[1].toFixed(2)} s</td></tr>`).join('')}</table>
+  <p><b>Think:</b> Try with your other hand. Then close your eyes and have them say “NOW!” as they drop it. Are you faster when you <i>see</i> it or when you <i>hear</i> it? Why might that be?</p><div class="nx"></div></div>`;
+  goBtn(st,'Finish mission')}
+
+function brainmap(st){
+  const Z={front:{c:'#d9826b',n:'Planning HQ',l:'frontal lobe',f:'Right behind your forehead. It plans, decides and helps you control yourself, like waiting your turn. Fun fact: it keeps growing until you\'re about 25!'},
+    pari:{c:'#e3c06a',n:'Touch Station',l:'parietal lobe',f:'It keeps a map of every bit of your skin, from your lips to your toes.'},
+    occi:{c:'#88a3cf',n:'Vision Studio',l:'occipital lobe',f:'Surprise! Seeing happens at the BACK of your head, far from your eyes. Pictures from your eyes take a trip all the way back here.'},
+    temp:{c:'#b294c4',n:'Sound & Words',l:'temporal lobe',f:'Just above your ears. It makes sense of sounds and words, and helps you store memories.'},
+    cere:{c:'#73ada4',n:'Balance Coach',l:'cerebellum',f:'Its name means “little brain”. It fine-tunes every move, and once you learn to ride a bike, it remembers how!'},
+    stem:{c:'#a3c487',n:'Autopilot',l:'brainstem',f:'It runs breathing, heartbeat and swallowing all by itself, even while you sleep. Thank you, brainstem!'}};
+  const jobs=[['front','Deciding what to say'],['pari','Feeling a kitten\'s soft fur'],['occi','Seeing a rainbow'],['temp','Hearing your favourite song'],['cere','Riding a bike without falling'],['stem','Breathing while you sleep']];
+  const L={front:[125,112,'Planning','HQ'],pari:[258,82,'Touch','Station'],occi:[316,140,'Vision','Studio'],temp:[200,176,'Sound &','Words'],cere:[300,208,'Balance','Coach'],stem:[322,266,'← Autopilot','']};
+  const P={stem:'M228,205 C240,212 258,214 264,222 L260,292 L230,292 Z',front:'M70,182 C42,130 72,66 150,48 C165,45 180,44 192,45 L202,140 L150,176 Z',pari:'M192,45 C252,40 302,60 322,96 L272,140 L202,140 Z',occi:'M322,96 C346,122 350,160 336,186 L292,180 L272,140 Z',temp:'M70,182 L150,176 L202,140 L272,140 L292,180 C262,214 190,222 120,206 C95,200 78,193 70,182 Z',cere:'M292,180 L336,186 C342,214 314,240 278,234 C256,228 254,206 270,196 Z'};
+  let sel=null,left=jobs.length;
+  st.innerHTML=`<div class="card"><div class="tag">Map game</div><h3>Which neighbourhood does each job?</h3><p><small>1) Tap a job card. 2) Tap the neighbourhood you think does it. Read the names for clues!</small></p>
+  <svg viewBox="0 0 400 300" aria-label="Side view of the brain"><text x="8" y="26" font-family="Patrick Hand, sans-serif" font-size="16" fill="#111">← your face is this way</text>
+  <g filter="url(#rough)">${['stem','front','pari','occi','temp','cere'].map(z=>`<path class="zone" data-z="${z}" d="${P[z]}" fill="#fff" stroke="#111" stroke-width="2.8"/>`).join('')}</g>
+  <path d="M70,182 C42,130 72,66 150,48 C252,40 302,60 322,96 C346,122 350,160 336,186 C342,214 314,240 278,234 C262,214 190,222 120,206 C95,200 78,193 70,182 Z" fill="url(#hatch)" opacity=".28" style="pointer-events:none"/>
+  ${Object.entries(L).map(([z,[x,y,a,b]])=>`<text class="lbl" id="lb-${z}" x="${x}" y="${y}" text-anchor="middle"><tspan x="${x}">${a}</tspan><tspan x="${x}" dy="16">${b}</tspan></text>`).join('')}</svg>
+  <div class="chips">${jobs.map(([z,t])=>`<button class="chip" data-j="${z}">${t}</button>`).join('')}</div><div class="fb"></div><div class="nx"></div></div>`;
+  const fb=st.querySelector('.fb');
+  st.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{st.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');sel=c.dataset.j;blip(520)});
+  st.querySelectorAll('.zone').forEach(p=>p.onclick=()=>{const z=p.dataset.z;
+    if(!sel){fb.innerHTML=`<div class="hint">Pick a job card first, then tap where you think it happens. (This one is <b>${Z[z].n}</b>.)</div>`;return}
+    if(p.dataset.done){fb.innerHTML=`<div class="hint">That one's already solved! Try another neighbourhood.</div>`;return}
+    if(z===sel){p.setAttribute('fill','#111');st.querySelector('#lb-'+z).style.fill='#f3d67e';p.dataset.done=1;st.querySelector(`[data-j="${z}"]`).classList.add('gone');ding();left--;sel=null;
+      fb.innerHTML=`<div class="reveal"><b>${Z[z].n}</b> = the <b>${Z[z].l}</b>. ${Z[z].f}</div>`;
+      if(!left)goBtn(st)}
+    else{M.mistakes++;buzz();fb.innerHTML=`<div class="hint">Hmm, that's <b>${Z[z].n}</b>. Does that sound like the right place for this job? Try again!</div>`}
+  })}
+
+function sorter(st){
+  const items=[
+   ['You touch a hot pan… and your hand jumps back before you even think!','s','Your spinal cord sends the “MOVE!” order straight back. The Boss only finds out a moment later: “Ouch, hot!”'],
+   ['You choose which book to read at bedtime.','b','Choosing means comparing, remembering and deciding. That\'s thinking work!'],
+   ['A ball flies at your face and you blink.','s','The blink reflex is run by your brainstem, faster than you could ever decide to blink.'],
+   ['The doctor taps just below your knee and your leg kicks.','s','The famous knee-jerk reflex! The message goes to your spinal cord and straight back to your leg muscle.'],
+   ['You work out a tricky riddle.','b','Riddles need your Planning HQ working hard.'],
+   ['You decide to share your snack with a friend.','b','Being kind is a choice: you thought about how your friend feels.'],
+   ['You step on a sharp toy brick and your foot flies up.','s','Your spinal cord yanks your foot away to protect you. No meeting with the Boss needed!'],
+   ['You learn the steps of a new dance.','b','Learning new moves takes thinking and practice. (After LOTS of practice it starts to feel automatic. Remember the relay?)']];
+  let i=0;
+  function show(){const [t,a,w]=items[i];
+    st.innerHTML=`<div class="card"><div class="tag">Case ${i+1} of ${items.length}</div><h3>${t}</h3><div class="big2"><button class="btn teal" data-a="s">Shortcut<br><small style="opacity:1">reflex</small></button><button class="btn purple" data-a="b">Boss Brain<br><small style="opacity:1">thinking</small></button></div><div class="fb"></div><div class="nx"></div></div>`;
+    let tried=false;
+    st.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+      if(b.dataset.a===a){st.querySelectorAll('[data-a]').forEach(x=>x.disabled=true);ding();st.querySelector('.fb').innerHTML=`<div class="reveal"><b>${a==='s'?'Shortcut!':'Boss Brain!'}</b> ${w}</div>`;
+        const r=st.querySelector('.nx');r.innerHTML=`<div class="row"><button class="btn">${i<items.length-1?'Next case':'Case closed!'}</button></div>`;r.querySelector('button').onclick=()=>{blip(700);i++;i<items.length?show():next()}}
+      else{if(!tried){M.mistakes++;tried=true}buzz();b.disabled=true;b.style.opacity=.45;st.querySelector('.fb').innerHTML=`<div class="hint">Hmm… is there time to stop and think in this case? Try the other one!</div>`}
+    })}
+  show()}
+
+function gasbrake(st){
+  const rows={gas:[['heart','.38s','Heart: thumping fast to pump extra blood to your muscles'],['breath','','Breathing: quick, to grab more oxygen'],['eye','','Pupils: wide open, to spot danger'],['belly','','Tummy: digestion pauses. That\'s the “butterflies” feeling!']],
+    brake:[['heart','1.3s','Heart: slow and steady'],['breath','','Breathing: slow and deep'],['eye','','Pupils: normal size'],['belly','','Tummy: busy digesting your food']]};
+  const seen=new Set();
+  st.innerHTML=`<div class="card"><div class="tag">Try it</div><h3>Press each pedal and watch what your body does</h3><div class="big2"><button class="btn coral" data-p="gas">GAS</button><button class="btn teal" data-p="brake">BRAKE</button></div><div class="pedals" id="pd"><p class="center"><small>Tap a pedal!</small></p></div><div class="nx"></div></div>`;
+  st.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p;seen.add(p);tone(p==='gas'?880:330,.2,'triangle');
+    st.querySelector('#pd').innerHTML=`<h3>${p==='gas'?'GAS: get ready for action!':'BRAKE: rest, relax, digest'}</h3>`+rows[p].map(([ic,spd,t])=>`<div class="p"><span class="ic ${spd?'beat':''}" style="--spd:${spd}">${ico(ic)}</span><span>${t}</span></div>`).join('');
+    if(seen.size===2&&!st.querySelector('[data-go]'))goBtn(st)})}
+
+function breathe(st){
+  st.innerHTML=`<div class="card center"><div class="tag">Brake practice</div><h3>Press your body's brake</h3><p>Breathing <b>out</b> more slowly than you breathe <b>in</b> works like the brake pedal. Follow the circle: <b>in for 4, out for 6</b>, three times.</p><div class="breath" id="bc"><span id="bt">Ready?</span></div><p id="bn"></p><div class="row cr"><button class="btn teal" data-start>Start breathing</button></div><div class="nx"></div></div>`;
+  const bc=st.querySelector('#bc'),bt=st.querySelector('#bt'),bn=st.querySelector('#bn');
+  st.querySelector('[data-start]').onclick=e=>{e.target.parentNode.remove();cycle(1)};
+  function cycle(n){bn.textContent=`Breath ${n} of 3`;bc.style.transition='transform 4s ease-in-out';bc.style.transform='scale(1)';tone(392,.4,'sine',.04);
+    count('Breathe in…',4,()=>{bc.style.transition='transform 6s ease-in-out';bc.style.transform='scale(.55)';tone(294,.5,'sine',.04);count('Breathe out…',6,()=>n<3?cycle(n+1):done())})}
+  function count(l,s,cb){bt.innerHTML=`${l}<br><b>${s}</b>`;later(s>1?()=>count(l,s-1,cb):cb,1000)}
+  function done(){bt.innerHTML='<b>Well done</b>';bn.innerHTML='How does your body feel now? A little slower and softer, maybe?';ding();goBtn(st)}
+}
+
+function brakes(st){
+  const opts=['A big hug','Cuddling a pet','A warm blanket','Slow breaths','Quiet music','Drawing','A warm bath','A story','Being outside','A favourite soft toy'];
+  const chosen=new Set(S.brakes);
+  const draw=()=>{const all=[...new Set([...opts,...S.brakes,...chosen])];st.querySelector('.chips').innerHTML=all.map(o=>`<button class="chip ${chosen.has(o)?'sel':''}">${esc(o)}</button>`).join('');
+    st.querySelectorAll('.chip').forEach((c,k)=>c.onclick=()=>{const o=all[k];chosen.has(o)?chosen.delete(o):chosen.add(o);blip(520);draw()})};
+  st.innerHTML=`<div class="card"><div class="tag">Your turn</div><h3>My Brake Buttons</h3><p>What helps <b>your</b> body press the brake when you feel wobbly, worried or wound up? Pick as many as you like.</p><div class="chips"></div>
+  <p style="margin-top:14px"><small>Something else? Add your own:</small></p><div style="display:flex;gap:8px"><input class="txt" id="own" maxlength="40" placeholder="e.g. jumping on the trampoline"><button class="btn alt" id="add">Add</button></div><div class="nx"></div></div>`;
+  draw();
+  st.querySelector('#add').onclick=()=>{const v=st.querySelector('#own').value.trim();if(v){chosen.add(v);st.querySelector('#own').value='';draw();ding()}};
+  const r=st.querySelector('.nx');r.innerHTML=`<div class="row"><button class="btn">Save & finish</button></div>`;r.querySelector('button').onclick=()=>{S.brakes=[...chosen];save();blip(700);next()}}
+
+/* ---------- missions ---------- */
+const MISSIONS=[
+{title:'Meet the Messengers',sub:'Explore your body\'s secret network',color:'#c4442e',icon:'compass',badge:'Body Explorer',steps:[
+  talk(()=>`Hi <b>${N()}</b>! I'm <b>Zip</b>, a nerve signal.<br><br>Right now, millions of signals like me are zooming around your body, carrying messages. Your heartbeat, your blinking, you reading these words… all messages!<br><br>Everything that sends and carries those messages is called your <b>nervous system</b>. Let's explore it!`),
+  explore('Tap the glowing <b>?</b> spots to discover the 4 parts of your nervous system.',BODY_SVG,[
+    {id:'brain',x:150,y:32,title:'The Brain: the Boss',text:'It\'s made of about <b>86 billion</b> nerve cells called <b>neurons</b>. That\'s more than ten times the number of people on Earth, all packed inside your head!'},
+    {id:'spine',x:150,y:196,title:'The Spinal Cord: the Super-Highway',text:'A thick bundle of nerves running down your back, protected by a stack of bones (your spine). Messages zoom up and down it between your brain and your body.'},
+    {id:'nerves',x:221,y:236,title:'Nerves: the Cables',text:'Nerves branch out everywhere, all the way to your fingertips and toes. Some carry messages <b>to</b> the brain. Others carry orders <b>from</b> the brain to your muscles.'},
+    {id:'senses',x:52,y:352,title:'Senses: the Spies',text:'Your skin, eyes, ears, nose and tongue send reports to the brain all day long: <i>“warm!”, “bright!”, “smells like toast!”</i>'}]),
+  quiz('You decide to wave hello. Which way does the message travel?',[
+    {t:'Hand → brain',why:'Close! That\'s the way messages from your <i>senses</i> travel. But to make a wave happen, who has to give the order?'},
+    {t:'Brain → spinal cord → nerves → hand muscles',ok:1,why:'Yes! The Boss sends the order down the Super-Highway and out along the Cables to your arm muscles. Wave!'},
+    {t:'Heart → hand',why:'Your heart pumps blood, but it doesn\'t give orders to your hand. Think about the Boss…'}]),
+  race,
+  talk(()=>`Amazing work, ${N()}! You've met the whole team: the <b>Boss</b>, the <b>Super-Highway</b>, the <b>Cables</b> and the <b>Spies</b>.<br><br>But what are nerves actually <i>made</i> of? That's our next mission…`,'Finish mission')]},
+{title:'The Spark Relay',sub:'Zoom in on a neuron',color:'#7a3f6e',icon:'spark',badge:'Spark Runner',steps:[
+  talk('Nerves are made of <b>neurons</b>: tiny cells, so small you\'d need a microscope to see one. They pass messages along like runners in a relay race.<br><br>Let\'s zoom in on one!'),
+  explore('Tap the <b>?</b> spots to discover the 4 parts of a neuron.',NEURON_SVG,[
+    {id:'dend',x:30,y:44,title:'Dendrites: the Listeners',text:'Like little tree branches, they catch messages from other neurons.'},
+    {id:'body',x:80,y:100,title:'Cell body: the Control Room',text:'It decides: is this message strong enough to pass on? If yes… ZAP!'},
+    {id:'axon',x:210,y:100,title:'Axon: the Cable',text:'The message zooms along it as a tiny electric signal. The striped bits are a fatty coat called <b>myelin</b>. It makes signals go faster, like the plastic coat on a wire. Some axons stretch all the way from your spine to your toes!'},
+    {id:'term',x:378,y:100,title:'Terminals: the Senders',text:'They pass the message on to the next neuron… but wait. There\'s a problem. Find out on the next screen!'}]),
+  wonder('Neurons don\'t actually touch each other! There\'s a teeny-tiny gap between them called a <b>synapse</b>. How do you think the message gets across?',[
+    {t:'A spark jumps across the gap'},{t:'Tiny chemical messengers float across',best:1},{t:'⏳ It waits for the next heartbeat to push it'}],
+    'The neuron squirts out tiny chemicals called <b>neurotransmitters</b>. They float across the gap and knock on the next neuron\'s door. Knock knock, and the next neuron fires! All in less than a thousandth of a second.<br><br><small>(Bonus: a few special synapses really DO pass the spark straight across. But most use chemicals.)</small>'),
+  relay,
+  talk('Here\'s a secret: every time you practise something (a song, a cartwheel, your times tables), the same neurons pass the same messages again and again… and their connections get <b>stronger</b>.<br><br>So practice really does change your brain. You\'re changing yours right now, just by learning this!','Finish mission')]},
+{title:'Reaction Lab',sub:'How fast are YOUR messages?',color:'#3e4f94',icon:'hand',badge:'Lightning Hands',fixed:1,steps:[
+  talk('Time for an experiment, scientist!<br><br>When you see something and react, a message has to travel: <b>eyes → brain</b> (“it\'s green!”) → <b>brain decides</b> (“tap!”) → <b>spinal cord → nerves → finger muscles</b>.<br><br>How long does that whole trip take? Let\'s measure it!'),
+  predict,reaction,results,ruler]},
+{title:'Brain Neighbourhoods',sub:'Map the Boss\'s headquarters',color:'#b8892e',icon:'map',badge:'Brain Map Maker',steps:[
+  talk('The brain isn\'t one big blob doing everything the same way. It has <b>neighbourhoods</b>: areas that are especially good at certain jobs.<br><br>(They\'re always chatting and working as one big team, though!)'),
+  brainmap,
+  wonder('Try it: tickle the bottom of your own foot. Now imagine someone else doing it. Why can\'t you tickle yourself?',[
+    {t:'Your skin gets bored of you'},{t:'Your brain predicts it, so it\'s no surprise',best:1},{t:'Your hands are too cold'}],
+    'When you move your own hand, your <b>cerebellum</b> (the Balance Coach!) predicts exactly what you\'ll feel, and tells the rest of the brain: “Relax, it\'s only us.” Tickles need a <b>surprise</b>. Your brain is a prediction machine!'),
+  wonder('Your brain weighs only a bit more than a bag of sugar, about 2% of your body. How much of your body\'s energy do you think it uses?',[
+    {t:'About 2%'},{t:'About 20%',best:1},{t:'About 90%'}],
+    'About <b>20%</b>, one fifth of all your energy, even when you\'re resting! Thinking is hard work. That\'s one reason sleep and breakfast matter so much for your brain.'),
+  talk(()=>`Brilliant mapping, ${N()}! You found out that seeing happens at the back of your head, and that your brain is always predicting.<br><br>Next: what happens when there's no time to think at all?`,'Finish mission')]},
+{title:'Shortcut or Boss?',sub:'Reflexes vs. thinking',color:'#2c7a73',icon:'lens',badge:'Reflex Detective',steps:[
+  talk('Some messages are SO urgent there\'s no time to ask the Boss. So your <b>spinal cord</b> (or the brainstem) acts on its own, super fast. That\'s called a <b>reflex</b>.<br><br>Other things need the <b>Boss Brain</b> to stop and think.<br><br>Detective, can you tell which is which?'),
+  sorter,
+  wonder('Why do you think it\'s smart that reflexes skip the Boss?',[
+    {t:'⏱It saves time, so you get hurt less',best:1},{t:'The brain is too lazy'},{t:'The brain is asleep'}],
+    'Asking the Boss takes extra time, and when your hand is on something hot, every split-second counts! The spinal cord acts first, and the Boss finds out afterwards.<br><br>Remember the BUMP vs OUCH race? The slow OUCH reaches your brain <i>after</i> your hand has already moved away!'),
+  talk('<b>Try a reflex you CAN\'T stop!</b><br>1. Stand in front of a mirror in a bright room.<br>2. Cover your eyes with your hands for 10 seconds.<br>3. Uncover them and watch the black dots in the middle of your eyes (your <b>pupils</b>).<br><br>Did they shrink? That\'s your pupil reflex protecting your eyes from too much light. You didn\'t decide to do that. Your nervous system did it for you!','Finish mission')]},
+{title:'Gas & Brake',sub:'How your body calms down',color:'#5f8a4e',icon:'breath',badge:'Calm Commander',steps:[
+  talk(()=>`Last mission, ${N()}! Your nervous system has two secret pedals, like a car:<br><br><b>The GAS</b>: “Get ready for action!”<br><b>The BRAKE</b>: “Rest, relax, digest.”<br><br>Your body switches between them all day long, without you even asking.`),
+  gasbrake,
+  quiz('A big dog barks right next to you! Which pedal does your body press?',[
+    {t:'GAS',ok:1,why:'Yes! Your heart speeds up and your muscles get ready to run, just in case. Your body is trying to protect you.'},
+    {t:'BRAKE',why:'Hmm… would your body want to relax and digest right now? Or get ready for action?'}]),
+  quiz('You\'re snuggled under a warm blanket listening to a story. Which pedal?',[
+    {t:'GAS',why:'Is there any danger here? Think about how your body feels when it\'s cosy…'},
+    {t:'BRAKE',ok:1,why:'Yes! Safe, warm and cosy: your body slows down, relaxes and gets on with digesting and resting.'}]),
+  breathe,
+  wonder('Why do you think a big hug makes you feel calmer when you\'re upset?',[
+    {t:'Your skin sends “you\'re safe” messages that press the brake',best:1},{t:'Hugs squeeze the worries out'},{t:'It\'s just magic'}],
+    'Your skin has special nerves that notice gentle pressure and warmth. When they report “warm, gentle squeeze!”, your brain decides <b>“I\'m safe”</b> and presses the BRAKE. Your body even releases a calming chemical called <b>oxytocin</b>. That\'s why hugs, cuddling a pet or a cosy blanket feel so good.'),
+  talk('<b>A thought to take with you:</b> your nervous system likes <b>gentle starts</b>. When you wake up, it\'s switching from deep-sleep brake mode to “let\'s go!”. Soft voices, warm socks, a stretch, a cuddle… they help it switch on gently, instead of slamming the gas.'),
+  brakes]}];
+
+/* ---------- flow ---------- */
+const unlocked=i=>i===0||(S.stars[i-1]||0)>0;
+function startMission(i){M={id:i,i:0,mistakes:0};renderStep()}
+function next(){M.i++;renderStep()}
+function renderStep(){const m=MISSIONS[M.id];if(M.i>=m.steps.length)return finish();
+  screen(`<div class="mh"><h2>${m.title}</h2><div class="dots">${m.steps.map((_,k)=>`<i class="${k<=M.i?'on':''}"></i>`).join('')}</div></div><div id="stage"></div>`);
+  m.steps[M.i](document.getElementById('stage'))}
+function finish(){const m=MISSIONS[M.id];const st=m.fixed?3:M.mistakes===0?3:M.mistakes<=2?2:1;const prev=S.stars[M.id]||0;S.stars[M.id]=Math.max(prev,st);save();
+  const last=M.id===MISSIONS.length-1,allDone=MISSIONS.every((_,k)=>S.stars[k]>0);
+  screen(`<div class="card center"><h2>Mission complete!</h2><div class="burst"><div class="bigbadge">${ico(m.icon)}</div></div><h3>New badge: ${m.badge}</h3><div class="stars" style="font-size:2.4rem">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
+  <p>${st===3?'Perfect! Every message delivered.':'Great thinking! Mistakes are how brains learn. Replay any time to collect all 3 stars.'}</p>
+  <div class="row cr">${allDone?`<button class="btn coral big" data-cert>Get your certificate!</button>`:`<button class="btn big" data-map>${last?'Back to map':'Next mission'}</button>`}</div></div>`);
+  confetti();fanfare();
+  const c=app.querySelector('[data-cert]');if(c)c.onclick=cert;
+  const b=app.querySelector('[data-map]');if(b)b.onclick=()=>{const nxt=MISSIONS.findIndex((_,k)=>!S.stars[k]);(!last&&nxt>=0&&unlocked(nxt))?startMission(nxt):home()}}
+
+function badgeShelf(){return `<div class="shelf">${MISSIONS.map((m,i)=>`<div class="badge ${S.stars[i]?'got':''}"><span class="bb">${ico(m.icon)}</span>${m.badge}</div>`).join('')}</div>`}
+
+function intro(){
+  screen(`<div style="margin-top:14px">${BANNER('Neuro Quest')}<p class="sub">The secret messengers inside you</p></div>
+  ${zipSay('Psst! Did you know there\'s a secret message network inside you, working right now, even while you read this?<br><br>I\'m <b>Zip</b>, one of its messages. I\'ll be your guide. What\'s your name, explorer?')}
+  <div class="card"><form id="nf"><input class="txt" id="nm" maxlength="20" placeholder="Type your name" autocomplete="off"><div class="row"><button class="btn big" type="submit">Let's go!</button></div></form></div>
+  <p class="grown">For grown-ups: 6 short missions (about 25 minutes in all), with two real-world experiments to try together. Progress is saved in this browser only.</p>`,true);
+  app.querySelector('#nf').onsubmit=e=>{e.preventDefault();const v=app.querySelector('#nm').value.trim();if(!v){app.querySelector('#nm').focus();return}S.name=v;save();fanfare();home()}}
+
+function home(){M=null;if(!S.name)return intro();
+  const done=MISSIONS.filter((_,i)=>S.stars[i]).length,all=done===MISSIONS.length,nxt=MISSIONS.findIndex((_,i)=>!S.stars[i]);
+  const g=all?`You did it ALL, <b>${N()}</b>! You're officially a nervous-system expert. Collect your certificate below, or replay missions to win every star.`:done===0?`Welcome, <b>${N()}</b>! Six missions are waiting for you. Each one unlocks the next. Tap <b>Mission 1</b> to begin!`:`Welcome back, <b>${N()}</b>! ${done} down, ${MISSIONS.length-done} to go. Next up: <b>${MISSIONS[nxt].title}</b>.`;
+  screen(`${BANNER('Neuro Quest')}${zipSay(g)}
+  <div class="tiles">${MISSIONS.map((m,i)=>{const u=unlocked(i),s=S.stars[i]||0;return `<button class="tile card ${u?'':'locked'}" data-m="${i}" ${u?'':'disabled'}><span class="num" style="background:${m.color}">${u?i+1:ico('lock')}</span><span class="tt"><b>${m.title}</b><small>${m.sub}</small></span><span class="stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span></button>`}).join('')}</div>
+  ${all?`<div class="row cr"><button class="btn coral big" data-cert>Get your certificate!</button></div>`:''}
+  <h3 class="center" style="margin-top:22px">Badges</h3>${badgeShelf()}<div class="row cr" style="margin-top:20px"><button class="btn alt" data-reset>Start a new quest</button></div>
+  <p class="grown">For grown-ups: 6 short missions (about 25 minutes in all), with two real-world experiments to try together. Progress is saved in this browser only.</p>`);
+  app.querySelectorAll('[data-m]').forEach(t=>t.onclick=()=>{blip(700);startMission(+t.dataset.m)});
+  const c=app.querySelector('[data-cert]');if(c)c.onclick=cert;}
+
+function cert(){
+  const d=new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+  screen(`<div class="card cert"><div class="certico">${ico('brain')}</div><p><i>This certifies that</i></p><h1>${N()}</h1><p>completed all 6 missions of <b>Neuro Quest</b> and is now an official</p><h2>Junior Neuroscientist</h2>
+  <div class="stars" style="font-size:1.8rem">★ ${total()} / 18 stars</div>${badgeShelf()}
+  ${S.brakes.length?`<div class="reveal" style="text-align:left"><b>My brake buttons:</b> ${S.brakes.map(esc).join(' · ')}</div>`:''}
+  <p style="margin-top:14px"><small>${d}</small></p></div>
+  <div class="card"><div class="tag">Keep wondering</div><h3>Questions even scientists are still exploring</h3><ul class="wq"><li>Why do we dream, and what is the brain doing while we sleep?</li><li>Why does a song get stuck in your head?</li><li>Do octopuses (with neurons in their arms!) think with their arms?</li><li>Can grown-up brains grow brand new neurons?</li><li>Where does a new idea come from?</li></ul><p>Pick one and ask a grown-up what they think. Then look it up together!</p></div><div class="row cr"><button class="btn alt" data-reset>Start a new quest</button></div>`);
+  confetti();fanfare()}
+
+home();
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@ import rutaThumbnail from "@/assets/la-ruta-del-tesoro.png.asset.json";
 import operationsThumbnail from "@/assets/order-of-operations-cover.png.asset.json";
 import divisionThumbnail from "@/assets/long-division-coach-cover.png.asset.json";
 import timesTablesThumbnail from "@/assets/times-tables-cover.jpg.asset.json";
-import neuroThumbnail from "@/assets/neuro-quest-cover.jpg.asset.json";
+import neuroThumbnail from "@/assets/neuro-quest-comic-cover.jpg.asset.json";
 import multiplicationThumbnail from "@/assets/long-multiplication-coach-cover.jpg.asset.json";
 
 export type Subject = { id: string; name: string; emoji: string };

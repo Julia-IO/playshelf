@@ -46,3 +46,9 @@
 
 # Neuro Quest
 - [x] Add under Biology for ages 7+ with a matching cover and working star ratings.
+
+# Little Maestro
+- [x] Add under Music for ages 5–10 with a game-aligned cover.
+- [x] Enable ratings and verify playback, language switching, and phone layout.
+
+- [x] Revise Little Maestro’s cover toward the supplied storybook illustration reference.

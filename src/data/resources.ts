@@ -6,6 +6,7 @@ import divisionThumbnail from "@/assets/long-division-coach-cover.png.asset.json
 import timesTablesThumbnail from "@/assets/times-tables-cover.jpg.asset.json";
 import neuroThumbnail from "@/assets/neuro-quest-comic-cover.jpg.asset.json";
 import multiplicationThumbnail from "@/assets/long-multiplication-coach-cover.jpg.asset.json";
+import maestroThumbnail from "@/assets/little-maestro-storybook.jpg.asset.json";
 
 export type Subject = { id: string; name: string; emoji: string };
 export type Resource = {
@@ -36,6 +37,19 @@ export const subjects: Subject[] = [
 
 // To add a game: drop the .html file in public/games/ and add an entry here.
 export const resources: Resource[] = [
+  {
+    slug: "little-maestro",
+    name: "Little Maestro",
+    file: "/games/little-maestro.html",
+    thumb: maestroThumbnail.url,
+    subjects: ["music"],
+    ages: "5–10",
+    dateAdded: "Dec 13, 2026",
+    tags: ["Classical music", "Rhythm", "Movement", "Conducting", "English & Spanish"],
+    description:
+      "Raise a finger and conduct along with glowing lines and familiar classical melodies. Explore six pieces, follow zigzags, curls and waves, choose your speed and rounds, or try tracing the path on a tablet. A playful music-and-movement activity in English and Spanish.",
+    color: "dot-red",
+  },
   {
     slug: "neuro-quest",
     name: "Neuro Quest: The Secret Messengers",

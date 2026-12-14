@@ -52,3 +52,6 @@
 - [x] Enable ratings and verify playback, language switching, and phone layout.
 
 - [x] Revise Little Maestro’s cover toward the supplied storybook illustration reference.
+
+# Math Problems
+- [x] Cover in the game's own blue-notebook style, distinct from other Maths covers.

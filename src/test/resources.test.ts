@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resources, resourcesFor, subjects } from "@/data/resources";
 
+describe("Math Problems", () => {
+  it("belongs to Maths for ages 8+", () => {
+    expect(resourcesFor("maths").map((game) => game.slug)).toContain("math-problem-practice");
+    expect(resources.find((game) => game.slug === "math-problem-practice")?.ages).toBe("8+");
+  });
+});
+
 describe("Little Maestro", () => {
   it("belongs to Music for approximately ages 5–10", () => {
     expect(resourcesFor("music").map((game) => game.slug)).toContain("little-maestro");

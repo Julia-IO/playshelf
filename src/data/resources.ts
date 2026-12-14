@@ -7,6 +7,7 @@ import timesTablesThumbnail from "@/assets/times-tables-cover.jpg.asset.json";
 import neuroThumbnail from "@/assets/neuro-quest-comic-cover.jpg.asset.json";
 import multiplicationThumbnail from "@/assets/long-multiplication-coach-cover.jpg.asset.json";
 import maestroThumbnail from "@/assets/little-maestro-storybook.jpg.asset.json";
+import mathProblemsThumbnail from "@/assets/math-problems-notebook-cover.jpg.asset.json";
 
 export type Subject = { id: string; name: string; emoji: string };
 export type Resource = {
@@ -37,6 +38,19 @@ export const subjects: Subject[] = [
 
 // To add a game: drop the .html file in public/games/ and add an entry here.
 export const resources: Resource[] = [
+  {
+    slug: "math-problem-practice",
+    name: "Math Problems",
+    file: "/games/math-problem-practice.html",
+    thumb: mathProblemsThumbnail.url,
+    subjects: ["maths"],
+    ages: "8+",
+    dateAdded: "Dec 14, 2026",
+    tags: ["Word problems", "Adding", "Times", "Sharing", "Two steps", "English & Spanish"],
+    description:
+      "Solve everyday word problems on a squared notebook page. Choose adding, taking away, times, sharing or two-step problems at three levels, get hints and worked examples, and earn gold and silver stars over ten-problem rounds. Playable in English and Spanish.",
+    color: "dot-blue",
+  },
   {
     slug: "little-maestro",
     name: "Little Maestro",

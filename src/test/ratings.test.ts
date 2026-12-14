@@ -7,7 +7,7 @@ import { displayedRating, starFill } from "@/lib/rating-display";
 const voter = "de588580-bc67-4fa9-96bc-a7a082d19892";
 describe("Game star ratings", () => {
   it("allows Little Maestro in the database voting rule alongside every current game", () => {
-    const sql = readFileSync("drizzle/migrations/0010_allow_little_maestro_ratings.sql", "utf8");
+    const sql = readFileSync("drizzle/migrations/0011_allow_math_problem_practice_ratings.sql", "utf8");
     const allowed = sql.match(/p_slug NOT IN \(([^)]+)\)/)?.[1]?.match(/'([^']+)'/g)?.map((slug) => slug.slice(1, -1)) ?? [];
     expect(allowed).toContain("mission-order-of-operations");
     expect(allowed).toContain("little-town");
@@ -17,11 +17,12 @@ describe("Game star ratings", () => {
     expect(allowed).toContain("long-multiplication-coach");
     expect(allowed).toContain("neuro-quest");
     expect(allowed).toContain("little-maestro");
+    expect(allowed).toContain("math-problem-practice");
     expect(resources.every((game) => allowed.includes(game.slug))).toBe(true);
     expect(allowed).not.toContain("missing");
   });
   it("allows saved Little Maestro ratings in the table constraint alongside every current game", () => {
-    const sql = readFileSync("drizzle/migrations/0010_allow_little_maestro_ratings.sql", "utf8");
+    const sql = readFileSync("drizzle/migrations/0011_allow_math_problem_practice_ratings.sql", "utf8");
     const allowed = sql.match(/CHECK \(game_slug IN \(([^)]+)\)/)?.[1]?.match(/'([^']+)'/g)?.map((slug) => slug.slice(1, -1)) ?? [];
     expect(allowed).toContain("mission-order-of-operations");
     expect(allowed).toContain("little-town");
@@ -31,6 +32,7 @@ describe("Game star ratings", () => {
     expect(allowed).toContain("long-multiplication-coach");
     expect(allowed).toContain("neuro-quest");
     expect(allowed).toContain("little-maestro");
+    expect(allowed).toContain("math-problem-practice");
     expect(resources.every((game) => allowed.includes(game.slug))).toBe(true);
     expect(allowed).not.toContain("missing");
   });

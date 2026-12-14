@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math problem practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging, uncluttered — a kid's homework helper.
+   IDEA: a squared school exercise notebook page with a red margin, written in blue pen.
+   PICTURE: the notebook page itself, holding the problem, the answer box and a row of stars.
+   COLOUR and TYPE: folder-blue ground, white squared paper, blue ink, red margin, gold stars; Patrick Hand + Nunito.
+   LAYOUT: one centred column; controls above the page, the page is the whole show. */
+:root{color-scheme:light dark;
+--bg:light-dark(#2d5bd8,#0b1230);--paper:light-dark(#ffffff,#141c3d);--grid:light-dark(#dbe6f7,#22305f);
+--ink:light-dark(#1b2d6e,#e9eeff);--pen:light-dark(#1d3fa6,#9fb6ff);--margin:light-dark(#e0393e,#ff6b70);
+--gold:#f5b700;--ok:light-dark(#1d8a4a,#5fd68f);--soft:light-dark(#5a6a9a,#a8b3d8);--chip:light-dark(#ffffff,#1b2550);--chipink:light-dark(#1b2d6e,#e9eeff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(18px,4vw,44px) max(4vw,14px) 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#fff;margin-bottom:16px}
+h1{font:400 clamp(32px,6vw,46px)/1.05 "Patrick Hand",cursive;margin:0;text-wrap:balance}
+.lang{display:flex;background:rgba(255,255,255,.18);border-radius:999px;padding:4px}
+.lang button{border:0;background:none;color:#fff;font:800 15px Nunito,sans-serif;min-height:40px;min-width:52px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:#1b2d6e}
+.controls{display:grid;gap:10px;margin-bottom:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid transparent;background:var(--chip);color:var(--chipink);font:800 16px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:14px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.chip .sym{font-size:22px;line-height:1;vertical-align:-2px}
+.chip[aria-pressed=true]{background:var(--gold);color:#1b2d6e;border-color:#fff}
+.chip:focus-visible,.btn:focus-visible,.lang button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.page{position:relative;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border-radius:6px 18px 18px 6px;padding:22px 22px 26px 64px;box-shadow:0 14px 0 -6px rgba(0,0,0,.18),0 20px 40px rgba(0,0,0,.25);min-height:420px}
+.page::before{content:"";position:absolute;top:0;bottom:0;left:44px;width:2px;background:var(--margin)}
+.holes{position:absolute;left:12px;top:30px;bottom:30px;display:flex;flex-direction:column;justify-content:space-around}
+.holes i{display:block;width:14px;height:14px;border-radius:50%;background:var(--bg);box-shadow:inset 0 2px 3px rgba(0,0,0,.35)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--soft);font-weight:800;font-size:15px}
+.stars{display:flex;gap:3px;flex-wrap:wrap}
+.stars svg{width:24px;height:24px}
+.tag{display:inline-block;font:400 20px "Patrick Hand",cursive;color:var(--margin);margin-top:14px}
+.q{font:400 clamp(25px,4.6vw,31px)/1.35 "Patrick Hand",cursive;color:var(--pen);margin:6px 0 18px;min-height:3em}
+.answer{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.answer label{font:400 24px "Patrick Hand",cursive;color:var(--ink)}
+input{font:400 30px "Patrick Hand",cursive;color:var(--pen);width:160px;min-height:56px;padding:4px 12px;border:2px solid var(--pen);border-radius:12px;background:var(--paper);text-align:center}
+input:disabled{opacity:.7}
+.btn{font:800 17px Nunito,sans-serif;min-height:52px;padding:0 22px;border-radius:14px;border:0;cursor:pointer;background:var(--pen);color:var(--paper);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.btn.ghost{background:none;color:var(--pen);border:2px dashed var(--pen);box-shadow:none;min-height:44px;font-size:15px;padding:0 14px}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn[hidden]{display:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fb{font:400 26px/1.25 "Patrick Hand",cursive;margin-top:16px;min-height:1.3em}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--margin)}
+.hint{font:400 22px "Patrick Hand",cursive;color:var(--soft);margin-top:8px}
+.work{margin-top:12px;padding:10px 0 4px;border-top:2px dashed var(--grid)}
+.work h3{margin:0 0 4px;font:800 14px Nunito,sans-serif;color:var(--soft)}
+.eq{font:400 30px/1.4 "Patrick Hand",cursive;color:var(--pen)}
+.eq b{font-weight:400;color:var(--margin);border-bottom:3px solid var(--margin)}
+.next{margin-top:18px}
+.done{text-align:center;padding-top:20px}
+.done .big{font:400 clamp(44px,9vw,64px)/1 "Patrick Hand",cursive;color:var(--pen)}
+.done .stars{justify-content:center;margin:16px 0}
+.done .stars svg{width:34px;height:34px}
+.note{color:rgba(255,255,255,.85);font-size:14px;margin-top:22px;text-align:center}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.stars svg.new{animation:pop .45s ease-out}
+@media (prefers-reduced-motion:reduce){.stars svg.new{animation:none}}
+@media(max-width:600px){.page{padding:18px 14px 22px 46px}.page::before{left:32px}.holes{left:7px}.holes i{width:11px;height:11px}input{width:130px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">Math problems</h1>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="lang-en" aria-pressed="true">EN</button>
+      <button id="lang-es" aria-pressed="false">ES</button>
+    </div>
+  </header>
+  <div class="controls">
+    <div class="row" id="modes"></div>
+    <div class="row" id="levels"></div>
+  </div>
+  <main class="page" id="page">
+    <div class="holes"><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="body"></div>
+  </main>
+  <p class="note" id="note">Ten problems per round. A gold star for a first-try answer, a silver one for a second try.</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const NAMES=['Lucía','Mateo','Aoife','Noa','Leo','Martina','Finn','Sara','Hugo','Niamh','Daniel','Vera'];
+const nm=()=>pick(NAMES);
+const S=(a,op,b)=>[a,op,b,op==='+'?a+b:op==='−'?a-b:op==='×'?a*b:a/b];
+const ROUND=10;
+
+const TX={
+ en:{title:'Math problems',modes:{mix:'Mix of everything','+':'Adding','−':'Taking away','×':'Times','÷':'Sharing',two:'Two steps'},
+   levels:['Easy','Medium','Hard'],of:(i,n)=>`Problem ${i} of ${n}`,ans:'Answer:',check:'Check',hint:'Hint',show:'Show me how',next:'Next problem',finish:'See my stars',
+   ok:['Brilliant!','Yes, well done!','Correct!','Super, that\'s right!','You got it!'],retry:'Not quite. Check your working and try again.',
+   reveal:a=>`The answer is ${a}. Look at how it works:`,work:'How to work it out',empty:'Type a number first.',
+   one:w=>`You need to ${w}.`,twoh:(a,b)=>`First you need to ${a}, then ${b}.`,ops:{'+':'add','−':'subtract','×':'multiply','÷':'divide'},
+   doneT:(g,n)=>`${g} gold stars out of ${n}!`,doneMsg:g=>g>=9?'Amazing work!':g>=6?'Great job, keep going!':'Good practice. Try another round!',again:'Play another round',
+   twoTag:'Two-step problem',note:'Ten problems per round. A gold star for a first-try answer, a silver one for a second try.'},
+ es:{title:'Problemas de mates',modes:{mix:'De todo un poco','+':'Sumar','−':'Restar','×':'Multiplicar','÷':'Dividir',two:'Dos pasos'},
+   levels:['Fácil','Medio','Difícil'],of:(i,n)=>`Problema ${i} de ${n}`,ans:'Respuesta:',check:'Comprobar',hint:'Pista',show:'Enséñame cómo',next:'Siguiente problema',finish:'Ver mis estrellas',
+   ok:['¡Genial!','¡Sí, muy bien!','¡Correcto!','¡Súper, eso es!','¡Lo has conseguido!'],retry:'Casi. Revisa las cuentas e inténtalo otra vez.',
+   reveal:a=>`La respuesta es ${a}. Mira cómo se hace:`,work:'Cómo se resuelve',empty:'Escribe primero un número.',
+   one:w=>`Tienes que ${w}.`,twoh:(a,b)=>`Primero tienes que ${a} y luego ${b}.`,ops:{'+':'sumar','−':'restar','×':'multiplicar','÷':'dividir'},
+   doneT:(g,n)=>`¡${g} estrellas de oro de ${n}!`,doneMsg:g=>g>=9?'¡Trabajo increíble!':g>=6?'¡Muy bien, sigue así!':'Buena práctica. ¡Prueba otra ronda!',again:'Jugar otra ronda',
+   twoTag:'Problema de dos pasos',note:'Diez problemas por ronda. Estrella de oro si aciertas a la primera, de plata si aciertas a la segunda.'}
+};
+
+/* number ranges by level (1 easy, 2 medium, 3 hard) */
+const addN=lv=>lv===1?[r(10,60),r(5,39)]:lv===2?[r(100,600),r(50,399)]:[r(1000,5000),r(500,3999)];
+const subN=lv=>{const a=lv===1?r(30,99):lv===2?r(200,999):r(2000,9999);return[a,lv===1?r(5,a-5):lv===2?r(50,a-20):r(300,a-100)]};
+const mulN=lv=>lv===1?[pick([2,3,4,5,10]),r(2,10)]:lv===2?[r(3,10),r(3,10)]:[r(3,9),r(12,49)];
+const divN=lv=>{const k=lv===1?pick([2,3,4,5,10]):r(3,lv===2?10:9),q=lv===3?r(12,60):r(2,10);return[k*q,k]};
+const kk=lv=>r(2,lv===1?5:9),qq=lv=>r(2,lv===3?25:10);
+
+const T={
+'+':[
+ lv=>{const[a,b]=addN(lv),n=nm();return{en:`${n} has ${a} stickers and gets ${b} more as a birthday present. How many stickers does ${n} have now?`,es:`${n} tiene ${a} pegatinas y le regalan ${b} más por su cumpleaños. ¿Cuántas pegatinas tiene ahora?`,steps:[S(a,'+',b)]}},
+ lv=>{const[a,b]=addN(lv);return{en:`The school library has ${a} books in Spanish and ${b} books in English. How many books are there altogether?`,es:`La biblioteca del colegio tiene ${a} libros en español y ${b} en inglés. ¿Cuántos libros hay en total?`,steps:[S(a,'+',b)]}},
+ lv=>{const[a,b]=addN(lv),n=nm();return{en:`In a video game, ${n} scores ${a} points on the first level and ${b} points on the second. How many points is that in total?`,es:`En un videojuego, ${n} consigue ${a} puntos en el primer nivel y ${b} en el segundo. ¿Cuántos puntos consigue en total?`,steps:[S(a,'+',b)]}}],
+'−':[
+ lv=>{const[a,b]=subN(lv),n=nm();return{en:`${n} collected ${a} shells on the beach and gave ${b} of them to friends. How many shells are left?`,es:`${n} recogió ${a} conchas en la playa y regaló ${b} a sus amigos. ¿Cuántas conchas le quedan?`,steps:[S(a,'−',b)]}},
+ lv=>{const[a,b]=subN(lv);return{en:`A train has ${a} passengers. At the station, ${b} people get off. How many passengers are still on the train?`,es:`Un tren lleva ${a} pasajeros. En la estación se bajan ${b}. ¿Cuántos pasajeros quedan en el tren?`,steps:[S(a,'−',b)]}},
+ lv=>{const[a,b]=subN(lv),n=nm();return{en:`A puzzle has ${a} pieces. ${n} has already put in ${b}. How many pieces are still missing?`,es:`Un puzle tiene ${a} piezas. ${n} ya ha colocado ${b}. ¿Cuántas piezas faltan?`,steps:[S(a,'−',b)]}}],
+'×':[
+ lv=>{const[a,b]=mulN(lv);return{en:`There are ${a} boxes with ${b} crayons in each box. How many crayons are there altogether?`,es:`Hay ${a} cajas con ${b} ceras en cada caja. ¿Cuántas ceras hay en total?`,steps:[S(a,'×',b)]}},
+ lv=>{const[a,b]=mulN(lv),n=nm();return{en:`${n} reads ${b} pages every day for ${a} days. How many pages does ${n} read in total?`,es:`${n} lee ${b} páginas cada día durante ${a} días. ¿Cuántas páginas lee en total?`,steps:[S(a,'×',b)]}},
+ lv=>{const[a,b]=mulN(lv);return{en:`A cinema has ${a} rows with ${b} seats in each row. How many seats are there?`,es:`Un cine tiene ${a} filas con ${b} butacas en cada fila. ¿Cuántas butacas hay?`,steps:[S(a,'×',b)]}}],
+'÷':[
+ lv=>{const[t,k]=divN(lv),n=nm();return{en:`${n} shares ${t} sweets equally among ${k} friends. How many sweets does each friend get?`,es:`${n} reparte ${t} caramelos a partes iguales entre ${k} amigos. ¿Cuántos caramelos recibe cada uno?`,steps:[S(t,'÷',k)]}},
+ lv=>{const[t,k]=divN(lv);return{en:`${t} chairs are put out in rows of ${k}. How many rows are there?`,es:`Se colocan ${t} sillas en filas de ${k}. ¿Cuántas filas hay?`,steps:[S(t,'÷',k)]}},
+ lv=>{const[t,k]=divN(lv);return{en:`A farmer packs ${t} eggs into boxes of ${k}. How many boxes does the farmer fill?`,es:`Una granjera guarda ${t} huevos en cajas de ${k}. ¿Cuántas cajas llena?`,steps:[S(t,'÷',k)]}}],
+two:[
+ lv=>{const a=kk(lv),b=lv===3?r(11,25):r(2,10),c=r(2,lv*15),n=nm(),s1=S(a,'×',b);return{en:`${n} already has ${c} cards and buys ${a} packs with ${b} cards in each pack. How many cards does ${n} have now?`,es:`${n} ya tiene ${c} cromos y compra ${a} sobres con ${b} cromos cada uno. ¿Cuántos cromos tiene ahora?`,steps:[s1,S(s1[3],'+',c)]}},
+ lv=>{const a=kk(lv),b=lv===3?r(11,25):r(3,10),s1=S(a,'×',b),c=r(1,s1[3]-1);return{en:`A baker makes ${a} trays with ${b} buns on each tray. ${c} buns are sold. How many buns are left?`,es:`Un panadero hace ${a} bandejas con ${b} bollos en cada una. Vende ${c} bollos. ¿Cuántos bollos le quedan?`,steps:[s1,S(s1[3],'−',c)]}},
+ lv=>{const k=kk(lv),q=qq(lv),tot=k*q,a=r(1,tot-1),b=tot-a,n=nm(),m=pick(NAMES.filter(x=>x!==n)),s1=S(a,'+',b);return{en:`${n} has ${a} marbles and ${m} has ${b}. They put them all together and share them equally into ${k} bags. How many marbles go in each bag?`,es:`${n} tiene ${a} canicas y ${m} tiene ${b}. Las juntan todas y las reparten a partes iguales en ${k} bolsas. ¿Cuántas canicas hay en cada bolsa?`,steps:[s1,S(tot,'÷',k)]}},
+ lv=>{const p=lv===1?r(6,12):lv===2?r(10,30):r(20,90),d=r(1,Math.min(p-2,lv*4)),k=kk(lv),s1=S(p,'−',d);return{en:`A ticket to the aquarium costs ${p} euros, but today it costs ${d} euros less. How much do ${k} tickets cost today?`,es:`Una entrada al acuario cuesta ${p} euros, pero hoy cuesta ${d} euros menos. ¿Cuánto cuestan hoy ${k} entradas?`,steps:[s1,S(s1[3],'×',k)]}},
+ lv=>{const k=kk(lv),q=qq(lv),c=r(2,lv*12),t=k*q+c,s1=S(t,'−',c);return{en:`There were ${t} biscuits in a tin. ${c} were eaten at breakfast and the rest are shared equally among ${k} children. How many biscuits does each child get?`,es:`Había ${t} galletas en una lata. Se comieron ${c} en el desayuno y el resto se reparte a partes iguales entre ${k} niños. ¿Cuántas galletas recibe cada niño?`,steps:[s1,S(s1[3],'÷',k)]}},
+ lv=>{const k=kk(lv),q=qq(lv),t=k*q,c=r(1,lv*5),s1=S(t,'÷',k);return{en:`${t} apples are shared equally among ${k} baskets. Then ${c} more apples are added to each basket. How many apples are in each basket now?`,es:`Se reparten ${t} manzanas a partes iguales en ${k} cestas. Después se añaden ${c} manzanas más a cada cesta. ¿Cuántas manzanas hay ahora en cada cesta?`,steps:[s1,S(s1[3],'+',c)]}}]
+};
+
+let st={lang:'en',mode:'mix',lv:1};
+try{Object.assign(st,JSON.parse(localStorage.getItem('mathPractice')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('mathPractice',JSON.stringify(st))}catch(e){}};
+let round,cur,tries,state,hintOn,workOn,popIdx=-1;
+
+function gen(){
+  const keys=st.mode==='mix'?['+','−','×','÷','two','two']:[st.mode];
+  let p,g=0;
+  do{const k=pick(keys);p=pick(T[k])(st.lv);p.two=k==='two';p.ans=p.steps[p.steps.length-1][3];g++}
+  while(g<20&&round&&round.probs.some(x=>x.en===p.en));
+  return p;
+}
+function newRound(){round={probs:[],res:[]};for(let i=0;i<ROUND;i++)round.probs.push(gen());cur=0;startQ()}
+function startQ(){tries=0;state='ask';hintOn=false;workOn=false;render();const i=$('ans');if(i)i.focus({preventScroll:true})}
+
+function star(kind,isNew){
+  const fill=kind==='g'?'var(--gold)':kind==='s'?'#b8c3d6':'none';
+  const stroke=kind==='x'?'var(--margin)':kind?'#c98f00':'var(--soft)';
+  const sc=kind==='s'?'#8794ad':stroke;
+  return `<svg viewBox="0 0 24 24" class="${isNew?'new':''}" aria-hidden="true"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="${fill}" stroke="${kind==='s'?sc:stroke}" stroke-width="1.6" stroke-linejoin="round" ${kind==='x'?'stroke-dasharray="2 2"':''}/></svg>`;
+}
+const starsRow=()=>Array.from({length:ROUND},(_,i)=>star(round.res[i]||'',i===popIdx)).join('');
+
+function workHTML(p){
+  return `<div class="work"><h3>${TX[st.lang].work}</h3>${p.steps.map(s=>`<div class="eq">${s[0]} ${s[1]} ${s[2]} = <b>${s[3]}</b></div>`).join('')}</div>`;
+}
+function hintText(p){
+  const t=TX[st.lang],o=p.steps.map(s=>t.ops[s[1]]);
+  return o.length===1?t.one(o[0]):t.twoh(o[0],o[1]);
+}
+
+function render(){
+  const t=TX[st.lang];
+  document.documentElement.lang=st.lang;
+  $('title').textContent=t.title;document.title=t.title;$('note').textContent=t.note;
+  $('lang-en').setAttribute('aria-pressed',st.lang==='en');$('lang-es').setAttribute('aria-pressed',st.lang==='es');
+  const ms=['mix','+','−','×','÷','two'];
+  $('modes').innerHTML=ms.map(m=>`<button class="chip" data-mode="${m}" aria-pressed="${st.mode===m}">${['+','−','×','÷'].includes(m)?`<span class="sym">${m}</span> `:''}${t.modes[m]}</button>`).join('');
+  $('levels').innerHTML=t.levels.map((l,i)=>`<button class="chip" data-lv="${i+1}" aria-pressed="${st.lv===i+1}">${l}</button>`).join('');
+  const b=$('body');
+  if(state==='done'){
+    const g=round.res.filter(x=>x==='g').length;
+    b.innerHTML=`<div class="done"><div class="big">${t.doneT(g,ROUND)}</div><div class="stars">${starsRow()}</div><p class="q" style="min-height:0">${t.doneMsg(g)}</p><button class="btn" id="again">${t.again}</button></div>`;
+    popIdx=-1;return;
+  }
+  const p=round.probs[cur],ended=state!=='ask',last=cur===ROUND-1;
+  const fb=state==='ok'?`<div class="fb ok" role="status">${pick(t.ok)}</div>`:state==='lost'?`<div class="fb no" role="status">${t.reveal(p.ans)}</div>`:tries===1?`<div class="fb no" role="status">${t.retry}</div>`:`<div class="fb" role="status" id="fbx"></div>`;
+  b.innerHTML=`<div class="top"><span>${t.of(cur+1,ROUND)}</span><div class="stars">${starsRow()}</div></div>
+   ${p.two?`<span class="tag">${t.twoTag}</span>`:'<span class="tag">&nbsp;</span>'}
+   <p class="q" id="q"></p>
+   <form class="answer" id="form"><label for="ans">${t.ans}</label><input id="ans" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]*" ${ended?'disabled':''} value="${ended?p.ans:''}"><button class="btn" ${ended?'hidden':''}>${t.check}</button></form>
+   ${fb}
+   ${hintOn&&!ended?`<div class="hint">${hintText(p)}</div>`:''}
+   ${ended||workOn?workHTML(p):''}
+   <div class="tools">${!ended?`<button class="btn ghost" id="hintb" ${hintOn?'hidden':''}>${t.hint}</button><button class="btn ghost" id="showb">${t.show}</button>`:''}</div>
+   ${ended?`<button class="btn next" id="nextb">${last?t.finish:t.next}</button>`:''}`;
+  $('q').textContent=p[st.lang];
+  popIdx=-1;
+  if(ended)setTimeout(()=>{const n=$('nextb');n&&n.focus({preventScroll:true})},30);
+}
+
+function check(){
+  const v=$('ans').value.trim();
+  if(!/^\d+$/.test(v)){const f=$('fbx')||document.querySelector('.fb');if(f){f.className='fb no';f.textContent=TX[st.lang].empty}return}
+  const p=round.probs[cur];
+  if(+v===p.ans){round.res[cur]=tries===0&&!workOn?'g':'s';state='ok';popIdx=cur;render();return}
+  tries++;
+  if(tries>=2){round.res[cur]='x';state='lost';popIdx=cur;render();return}
+  hintOn=true;render();const i=$('ans');i.value='';i.focus();
+}
+
+document.addEventListener('submit',e=>{if(e.target.id==='form'){e.preventDefault();check()}});
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button');if(!el)return;
+  if(el.dataset.mode){st.mode=el.dataset.mode;save();newRound();return}
+  if(el.dataset.lv){st.lv=+el.dataset.lv;save();newRound();return}
+  if(el.id==='lang-en'||el.id==='lang-es'){st.lang=el.id.slice(5);save();render();return}
+  if(el.id==='hintb'){hintOn=true;const v=$('ans').value;render();$('ans').value=v;return}
+  if(el.id==='showb'){workOn=true;const v=$('ans').value;render();$('ans').value=v;return}
+  if(el.id==='nextb'){if(cur<ROUND-1){cur++;startQ()}else{state='done';render()}return}
+  if(el.id==='again'){newRound();return}
+});
+newRound();
+}
+</script>
+</body>
+</html>

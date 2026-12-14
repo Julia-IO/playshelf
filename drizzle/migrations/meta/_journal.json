@@ -78,6 +78,13 @@
       "when": 1797192532889,
       "tag": "0010_allow_little_maestro_ratings",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797264447544,
+      "tag": "0011_allow_math_problem_practice_ratings",
+      "breakpoints": true
     }
   ]
 }
